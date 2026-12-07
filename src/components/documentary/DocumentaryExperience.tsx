@@ -12,10 +12,16 @@ import { DOCUMENTARY_CHAPTERS } from "@/content/chapters";
 import { OFFICIAL_SOURCES } from "@/content/sources";
 import { TIMELINE_EVENTS } from "@/content/timeline";
 import { RISK_CATEGORIES, type RiskCategoryId } from "@/content/risks";
+import { playUiSound } from "@/lib/sound";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
-import { Hero } from "@/components/documentary/Hero";
 import { ChapterIndexModal } from "@/components/documentary/ChapterIndexModal";
+import {
+  InteractiveCaseRoom,
+  type CaseClueId,
+} from "@/components/interactive/InteractiveCaseRoom";
+import { InteractiveNewspaperBeat } from "@/components/interactive/InteractiveNewspaperBeat";
 import { TimelineEvidenceModal } from "@/components/interactive/TimelineEvidenceModal";
+import { MedusaTerminalModal } from "@/components/interactive/MedusaTerminalModal";
 import { RiskExplorerModal } from "@/components/interactive/RiskExplorerModal";
 import { SafetyChallengeModal } from "@/components/interactive/SafetyChallengeModal";
 
@@ -129,9 +135,20 @@ export function DocumentaryExperience() {
   const [activeTimelineModal, setActiveTimelineModal] = useState<number | null>(
     null,
   );
+  const [medusaModalOpen, setMedusaModalOpen] = useState(false);
   const [selectedRisk, setSelectedRisk] = useState<RiskCategoryId>("identity");
   const [riskModalOpen, setRiskModalOpen] = useState(false);
   const [challengeOpen, setChallengeOpen] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [discoveredClues, setDiscoveredClues] = useState<
+    Record<CaseClueId, boolean>
+  >({
+    newspaper: false,
+    timeline: false,
+    medusa: false,
+    risks: false,
+    safety: false,
+  });
   const [checkedHabits, setCheckedHabits] = useState<Record<string, boolean>>(
     {},
   );
@@ -146,7 +163,33 @@ export function DocumentaryExperience() {
     el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const markClue = (clue: CaseClueId) => {
+    setDiscoveredClues((prev) => ({ ...prev, [clue]: true }));
+  };
+
+  const handleInspectClue = (clue: CaseClueId) => {
+    markClue(clue);
+    switch (clue) {
+      case "newspaper":
+        scrollToSection("newspaper-story");
+        break;
+      case "timeline":
+        setActiveTimelineModal(0);
+        break;
+      case "medusa":
+        setMedusaModalOpen(true);
+        break;
+      case "risks":
+        setRiskModalOpen(true);
+        break;
+      case "safety":
+        setChallengeOpen(true);
+        break;
+    }
+  };
+
   const toggleHabit = (id: string) => {
+    playUiSound("check", soundEnabled);
     setCheckedHabits((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
@@ -191,33 +234,7 @@ export function DocumentaryExperience() {
 
     // Full Apple/Netflix GSAP ScrollTrigger choreography (respects reduced motion)
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      // 1. Hero scrubbed zoom, depth split, and fade
-      gsap.to(".hero-bg-img", {
-        scale: 1.18,
-        y: 90,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".hero-section",
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-
-      gsap.to(".hero-title-lockup", {
-        y: -64,
-        scale: 0.96,
-        opacity: 0.12,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".hero-section",
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-
-      // 2. Chapter 01 — Apple-style scrubbed word-by-word illumination
+      // 1. Chapter 01 — Apple-style scrubbed word-by-word illumination
       const scrubWords = gsap.utils.toArray<HTMLElement>(".scrub-word");
       if (scrubWords.length) {
         gsap.fromTo(
@@ -455,13 +472,25 @@ export function DocumentaryExperience() {
         })}
       </aside>
 
-      <Hero
-        activeChapterIndex={activeChapterIndex}
+      <InteractiveCaseRoom
+        discoveredClues={discoveredClues}
+        soundEnabled={soundEnabled}
+        onToggleSound={() => setSoundEnabled((prev) => !prev)}
         onOpenChapters={() => setChaptersOpen(true)}
-        onSelectChapter={scrollToSection}
+        onInspectClue={handleInspectClue}
+        onScrollToStory={() => scrollToSection("newspaper-story")}
       />
 
       <main>
+        {/* INTERACTIVE NEWSPAPER STORY BEAT — Part 01 of 02 */}
+        <InteractiveNewspaperBeat
+          soundEnabled={soundEnabled}
+          onOpenFullEvidence={(idx) => {
+            markClue("timeline");
+            setActiveTimelineModal(idx);
+          }}
+          onJumpToSafety={() => scrollToSection("chapter-08")}
+        />
         {/* 01 — OPENING (Apple-style scrubbed word-by-word reveal) */}
         <section
           id="chapter-01"
@@ -799,14 +828,27 @@ export function DocumentaryExperience() {
               </div>
             </div>
 
-            <div className="reveal-up flex flex-col gap-3 border-l-2 border-accent-red bg-bg-tint-crimson px-7 py-6 sm:flex-row sm:items-start sm:gap-10">
-              <p className="shrink-0 font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
-                THE DOUBLE THREAT
-              </p>
-              <p className="text-base leading-[1.55] text-text-primary">
-                Restoring a system does not undo a data leak. Availability and
-                confidentiality are different risks.
-              </p>
+            <div className="reveal-up flex flex-col gap-3 border-l-2 border-accent-red bg-bg-tint-crimson px-7 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-10">
+                <p className="shrink-0 font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
+                  THE DOUBLE THREAT
+                </p>
+                <p className="text-base leading-[1.55] text-text-primary">
+                  Restoring a system does not undo a data leak. Availability and
+                  confidentiality are different risks.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  markClue("medusa");
+                  playUiSound("open", soundEnabled);
+                  setMedusaModalOpen(true);
+                }}
+                className="shrink-0 cursor-pointer bg-accent-red px-4 py-3 font-mono text-[11px] tracking-[1.3px] text-text-primary transition-colors hover:bg-[#991f25]"
+              >
+                LAUNCH TERMINAL DEMO →
+              </button>
             </div>
           </div>
         </section>
@@ -1112,9 +1154,52 @@ export function DocumentaryExperience() {
               PRIVACY IS STILL AT STAKE.
             </h2>
 
-            <p className="reveal-up text-lg leading-[1.55] text-text-secondary sm:text-[20px]">
-              You cannot undo an exposure. You can make the next attempt harder.
-            </p>
+            {/* Story Thread Part 02 of 02 — The Boy Practicing Safe Digital Habits */}
+            <div className="reveal-up grid grid-cols-1 items-center gap-8 border border-border-subtle bg-bg-panel/90 p-6 sm:p-8 lg:grid-cols-12">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-bg-primary lg:col-span-5">
+                <Image
+                  src="/images/boy-safe-habits.jpg"
+                  alt="Illustrative artwork of a Filipino student practicing digital safety with multi-factor authentication and a checklist"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 480px"
+                  className="parallax-photo object-cover"
+                />
+              </div>
+              <div className="flex flex-col gap-4 lg:col-span-7">
+                <p className="font-mono text-[10px] tracking-[1.4px] text-evidence-gold">
+                  STORY THREAD · PART 02 OF 02 · WHAT HE CAN DO NOW
+                </p>
+                <h3 className="font-display text-[36px] leading-none text-text-primary sm:text-[46px]">
+                  FROM READING THE NEWS TO PROTECTING HIS OWN ACCOUNTS.
+                </h3>
+                <p className="text-base leading-[1.6] text-text-secondary">
+                  You cannot undo an exposure — but you can make the next
+                  phishing attempt, impersonation call, or password reuse attack
+                  far harder. Mark each habit below to build his protection
+                  plan.
+                </p>
+                <div className="flex flex-col gap-2 pt-2">
+                  <div className="flex items-center justify-between font-mono text-[11px] tracking-[1.3px]">
+                    <span className="text-text-secondary">
+                      PERSONAL SAFETY READINESS
+                    </span>
+                    <span className="text-evidence-gold">
+                      {completedHabitsCount === SAFETY_HABITS.length
+                        ? "ALL 3 HABITS ACTIVE"
+                        : `${completedHabitsCount} OF ${SAFETY_HABITS.length} HABITS ACTIVE`}
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden bg-border-subtle">
+                    <div
+                      className="h-full bg-evidence-gold transition-all duration-300"
+                      style={{
+                        width: `${(completedHabitsCount / SAFETY_HABITS.length) * 100}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
 
             {/* Practical digital safety checklist */}
             <div className="stagger-group grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-12">
@@ -1304,6 +1389,11 @@ export function DocumentaryExperience() {
         eventIndex={activeTimelineModal}
         onClose={() => setActiveTimelineModal(null)}
         onSelectIndex={(index) => setActiveTimelineModal(index)}
+      />
+
+      <MedusaTerminalModal
+        open={medusaModalOpen}
+        onClose={() => setMedusaModalOpen(false)}
       />
 
       <RiskExplorerModal
