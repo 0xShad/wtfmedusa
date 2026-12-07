@@ -4,31 +4,121 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "About — AFTER THE BREACH",
   description:
-    "Academic purpose, creators, and official disclaimer for AFTER THE BREACH: The Medusa Incident.",
+    "Academic purpose, advocacy mission, and official non-affiliation disclaimer for AFTER THE BREACH: The Medusa Incident.",
 };
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col justify-center gap-6 px-6 py-20">
-      <p className="font-mono text-[11px] tracking-[1.5px] text-accent-red-soft">
-        PROJECT CONTEXT / SCAFFOLD
-      </p>
-      <h1 className="font-display text-6xl leading-none text-text-primary">
-        ABOUT THIS PROJECT
-      </h1>
-      <p className="max-w-xl text-base leading-relaxed text-text-secondary">
-        BSIT 4-1 — Group 2 digital advocacy project on cybersecurity,
-        cybercrime, and data privacy. Not an official PhilHealth, DICT, or NPC
-        platform.
-      </p>
-      <div>
-        <Link
-          href="/"
-          className="font-mono text-[11px] tracking-[1.5px] text-text-primary underline underline-offset-4 hover:text-accent-red-soft"
-        >
-          ← BACK TO OPENING
-        </Link>
-      </div>
-    </main>
+    <div className="min-h-screen bg-bg-primary text-text-primary">
+      <header className="border-b border-border-subtle px-6 py-6 md:px-16">
+        <div className="mx-auto flex w-full max-w-[1240px] items-center justify-between">
+          <Link
+            href="/"
+            className="flex items-center gap-4 transition-colors hover:text-accent-red-soft"
+          >
+            <span className="font-display text-2xl leading-none">A / B</span>
+            <span className="hidden font-mono text-[11px] tracking-[1.4px] text-text-secondary sm:inline">
+              RETURN TO DOCUMENTARY
+            </span>
+          </Link>
+          <nav
+            aria-label="Secondary navigation"
+            className="flex items-center gap-6 font-mono text-[11px] tracking-[1.4px]"
+          >
+            <Link href="/" className="hover:text-accent-red-soft">
+              DOCUMENTARY
+            </Link>
+            <Link
+              href="/sources"
+              className="text-text-secondary hover:text-text-primary"
+            >
+              SOURCES ↗
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-[1000px] flex-col gap-14 px-6 py-16 md:px-16 md:py-24">
+        <section className="flex flex-col gap-5">
+          <p className="font-mono text-[11px] tracking-[1.5px] text-accent-red-soft">
+            BSIT 4-1 — GROUP 2 / DIGITAL ADVOCACY
+          </p>
+          <h1 className="font-display text-[56px] leading-none sm:text-[78px]">
+            ABOUT THIS PROJECT.
+          </h1>
+          <p className="text-lg leading-[1.6] text-text-secondary">
+            AFTER THE BREACH: The Medusa Incident is an interactive
+            documentary-style digital advocacy website examining the 2023
+            PhilHealth ransomware incident to educate Filipino audiences about
+            cybersecurity, data privacy, institutional accountability, and
+            everyday digital safety.
+          </p>
+        </section>
+
+        <section className="grid grid-cols-1 gap-8 border-t border-border-subtle pt-10 md:grid-cols-2">
+          <div className="flex flex-col gap-3">
+            <p className="font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
+              CORE MESSAGE
+            </p>
+            <p className="font-display text-[32px] leading-tight">
+              ONE BREACH CAN AFFECT MORE THAN A DATABASE. IT CAN AFFECT
+              PEOPLE&apos;S LIVES.
+            </p>
+          </div>
+          <div className="flex flex-col gap-4 text-sm leading-[1.65] text-text-secondary">
+            <p>
+              This project translates official statements and privacy principles
+              into an accessible narrative for students, young adults, and
+              everyday internet users.
+            </p>
+            <p>
+              All incident-specific claims rely on verifiable public records
+              from the National Privacy Commission (NPC), PhilHealth, and
+              Philippine statutes including Republic Act No. 10173 (Data Privacy
+              Act of 2012).
+            </p>
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-4 border-l-2 border-accent-red bg-bg-panel p-7">
+          <p className="font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
+            ACADEMIC &amp; PRIVACY DISCLAIMER
+          </p>
+          <ul className="flex flex-col gap-2.5 text-sm leading-[1.6] text-text-secondary">
+            <li>
+              • Independent academic advocacy project — not an official
+              PhilHealth, DICT, or National Privacy Commission platform.
+            </li>
+            <li>
+              • Zero personal data collection: this website does not request
+              PhilHealth PINs, passwords, health details, or visitor identities.
+            </li>
+            <li>
+              • No leaked records, patient details, or sensitive screenshots are
+              displayed, stored, or linked anywhere on this site.
+            </li>
+            <li>
+              • All photographs are illustrative reconstructions and do not
+              depict real victims or actual incident evidence.
+            </li>
+          </ul>
+        </section>
+
+        <div className="flex flex-wrap gap-4">
+          <Link
+            href="/"
+            className="bg-accent-red px-6 py-4 font-mono text-[11px] tracking-[1.4px] text-text-primary transition-colors hover:bg-[#991f25]"
+          >
+            ENTER DOCUMENTARY →
+          </Link>
+          <Link
+            href="/sources"
+            className="bg-bg-button-muted px-6 py-4 font-mono text-[11px] tracking-[1.4px] text-text-primary transition-colors hover:bg-border-subtle"
+          >
+            VIEW SOURCES ARCHIVE ↗
+          </Link>
+        </div>
+      </main>
+    </div>
   );
 }
