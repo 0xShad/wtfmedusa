@@ -1,5 +1,5 @@
-import { DocumentaryExperience } from "@/components/documentary/DocumentaryExperience";
+import { StreetStoryGame } from "@/components/game/StreetStoryGame";
 
 export default function HomePage() {
-  return <DocumentaryExperience />;
+  return <StreetStoryGame />;
 }
