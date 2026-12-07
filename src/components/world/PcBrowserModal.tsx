@@ -13,6 +13,10 @@ import {
   Globe,
   HardDrive,
   ShieldAlert,
+  Search,
+  ArrowLeft,
+  ArrowRight,
+  RefreshCw,
 } from "lucide-react";
 import { OFFICIAL_SOURCES } from "@/content/sources";
 import { CHALLENGE_QUESTIONS, type ChallengeOption } from "@/content/challenge";
@@ -32,6 +36,7 @@ export const PROTECTION_TIPS = [
   {
     id: "tip-passwords",
     number: "01",
+    keywords: "password manager unique strong account",
     title: "Use a unique, strong password for every account",
     why: "If one service leaks your password, attackers automatically test that exact password on your email, banking, and social accounts.",
     how: "Use a trusted password manager or a unique 14+ character passphrase for every important account.",
@@ -39,6 +44,7 @@ export const PROTECTION_TIPS = [
   {
     id: "tip-mfa",
     number: "02",
+    keywords: "mfa 2fa multi factor authentication otp login",
     title: "Turn on Multi-Factor Authentication (MFA)",
     why: "Even if someone steals your password, MFA blocks login without your second verification factor.",
     how: "Enable an authenticator app (preferred) or SMS MFA on your email, banking, government, and social accounts.",
@@ -46,6 +52,7 @@ export const PROTECTION_TIPS = [
   {
     id: "tip-verify",
     number: "03",
+    keywords: "phishing sms link urgent verify scam official",
     title: "Verify urgent messages independently",
     why: "After a public breach, scammers send fake 'verify your PhilHealth account' texts and links using real names to create panic.",
     how: "Never click links in unexpected SMS/emails. Type the official website address yourself or call an official hotline you already trust.",
@@ -53,6 +60,7 @@ export const PROTECTION_TIPS = [
   {
     id: "tip-otp",
     number: "04",
+    keywords: "otp code caller scammer leaked files share",
     title: "Never share OTPs, passwords, or leaked records",
     why: "A caller who knows your name or address is NOT automatically legitimate. Downloading or forwarding leaked files also harms other victims.",
     how: "Refuse and hang up if anyone asks for a one-time code. Never download, store, or share leaked datasets.",
@@ -60,6 +68,7 @@ export const PROTECTION_TIPS = [
   {
     id: "tip-updates",
     number: "05",
+    keywords: "update device browser software patch security",
     title: "Keep devices, browsers, and apps updated",
     why: "Many attacks exploit known software flaws that manufacturers have already patched.",
     how: "Turn on automatic updates for your phone OS, laptop, and web browser.",
@@ -67,6 +76,7 @@ export const PROTECTION_TIPS = [
   {
     id: "tip-report",
     number: "06",
+    keywords: "monitor report npc privacy suspicious activity",
     title: "Monitor accounts & report suspicious activity",
     why: "Early reporting helps institutions block fraudulent claims and helps regulators track post-breach scams.",
     how: "Save screenshots of suspicious messages and report concerns to the institution or the National Privacy Commission (privacy.gov.ph).",
@@ -105,6 +115,14 @@ const BROWSER_TABS: Array<{
   },
 ];
 
+const QUICK_SEARCHES: Array<{ label: string; tab: BrowserTabId; query: string }> = [
+  { label: "how to avoid phishing", tab: "tips", query: "phishing" },
+  { label: "enable MFA", tab: "tips", query: "mfa" },
+  { label: "spot fake SMS", tab: "scam", query: "" },
+  { label: "Medusa ransomware", tab: "medusa", query: "" },
+  { label: "official NPC links", tab: "links", query: "" },
+];
+
 export function PcBrowserModal({
   open,
   soundEnabled,
@@ -113,11 +131,11 @@ export function PcBrowserModal({
   onClose,
 }: PcBrowserModalProps) {
   const [activeTab, setActiveTab] = useState<BrowserTabId>("tips");
+  const [searchQuery, setSearchQuery] = useState("");
   const [simStage, setSimStage] = useState<"normal" | "locked" | "leaked">(
     "normal",
   );
 
-  // Embedded 3-question scam quiz inside Tab 2
   const [qIndex, setQIndex] = useState(0);
   const [pickedOpt, setPickedOpt] = useState<ChallengeOption | null>(null);
   const [score, setScore] = useState(0);
@@ -137,6 +155,17 @@ export function PcBrowserModal({
   const checkedCount = Object.values(checkedTips).filter(Boolean).length;
   const currentQ = CHALLENGE_QUESTIONS[qIndex];
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredTips = normalizedQuery
+    ? PROTECTION_TIPS.filter(
+        (tip) =>
+          tip.title.toLowerCase().includes(normalizedQuery) ||
+          tip.why.toLowerCase().includes(normalizedQuery) ||
+          tip.how.toLowerCase().includes(normalizedQuery) ||
+          tip.keywords.includes(normalizedQuery),
+      )
+    : PROTECTION_TIPS;
+
   const handleSelectTab = (id: BrowserTabId) => {
     playUiSound("hover", soundEnabled);
     setActiveTab(id);
@@ -148,42 +177,43 @@ export function PcBrowserModal({
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="PC Browser — Cyber Protection Tips and Guides"
+          aria-label="White Desktop Web Browser — Cyber Protection Tips"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-md sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm sm:p-6"
           onClick={onClose}
         >
+          {/* Crisp WHITE Chrome/Safari Style Desktop Browser */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9, y: 24 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.92, y: 20 }}
             transition={{ type: "spring", stiffness: 260, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[90vh] w-full max-w-[1040px] flex-col overflow-hidden rounded-xl border-[3px] border-[#111218] bg-[#13151d] text-text-primary shadow-[0_28px_90px_rgba(0,0,0,0.9)]"
+            className="flex max-h-[90vh] w-full max-w-[1040px] flex-col overflow-hidden rounded-xl border-[3px] border-[#111218] bg-white text-[#1e293b] shadow-[0_28px_90px_rgba(0,0,0,0.85)]"
           >
-            {/* Browser Top Window Chrome & Tabs */}
-            <div className="flex flex-col border-b-2 border-[#262a38] bg-[#1a1d28]">
-              <div className="flex items-center justify-between gap-4 px-4 pt-3 pb-2">
-                {/* Traffic light dots */}
-                <div className="flex items-center gap-2">
+            {/* Browser Top Chrome + Tabs */}
+            <div className="flex flex-col border-b border-[#e2e8f0] bg-[#e8eaed]">
+              <div className="flex items-center justify-between gap-3 px-4 pt-2.5">
+                {/* Traffic light buttons */}
+                <div className="flex items-center gap-2 pb-2">
                   <button
                     type="button"
                     onClick={onClose}
-                    aria-label="Close browser window"
-                    className="size-3.5 cursor-pointer rounded-full bg-[#df575c] transition-opacity hover:opacity-80"
+                    aria-label="Close browser"
+                    className="size-3.5 cursor-pointer rounded-full bg-[#ff5f56] hover:opacity-80"
                   />
-                  <span className="size-3.5 rounded-full bg-[#d5a34a]" />
-                  <span className="size-3.5 rounded-full bg-[#4ea86d]" />
+                  <span className="size-3.5 rounded-full bg-[#ffbd2e]" />
+                  <span className="size-3.5 rounded-full bg-[#27c93f]" />
                 </div>
 
-                {/* Tabs */}
+                {/* Browser Tabs */}
                 <div
                   role="tablist"
                   aria-label="Browser tabs"
-                  className="flex flex-1 items-center gap-1.5 overflow-x-auto"
+                  className="flex flex-1 items-center gap-1 overflow-x-auto"
                 >
                   {BROWSER_TABS.map(({ id, label, icon: Icon }) => {
                     const active = id === activeTab;
@@ -194,13 +224,13 @@ export function PcBrowserModal({
                         type="button"
                         aria-selected={active}
                         onClick={() => handleSelectTab(id)}
-                        className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-t-lg px-3.5 py-2 font-mono text-[11px] transition-colors ${
+                        className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-t-lg px-4 py-2 text-xs font-medium transition-colors ${
                           active
-                            ? "bg-[#13151d] text-text-primary"
-                            : "bg-[#141720]/60 text-text-secondary hover:bg-[#232736] hover:text-text-primary"
+                            ? "bg-white text-[#0f172a] shadow-sm"
+                            : "bg-transparent text-[#475569] hover:bg-white/50"
                         }`}
                       >
-                        <Icon className="size-3.5 text-accent-red-soft" />
+                        <Icon className="size-3.5 text-[#b3262d]" />
                         <span>{label}</span>
                       </button>
                     );
@@ -210,181 +240,228 @@ export function PcBrowserModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="cursor-pointer font-mono text-[11px] tracking-[1.2px] text-text-secondary hover:text-text-primary"
+                  className="cursor-pointer pb-2 font-mono text-[11px] font-semibold text-[#475569] hover:text-[#0f172a]"
                 >
                   CLOSE ×
                 </button>
               </div>
 
-              {/* Address Bar */}
-              <div className="flex items-center gap-3 border-t border-[#262a38] bg-[#13151d] px-4 py-2.5">
-                <div className="flex flex-1 items-center gap-2 rounded-md border border-[#2c3142] bg-[#0d0f15] px-3 py-1.5 font-mono text-[11px] text-text-secondary">
-                  <Lock className="size-3 text-[#4ea86d]" />
-                  <span className="truncate text-text-primary">
-                    {currentTabMeta.url}
-                  </span>
+              {/* White Navigation & URL Bar */}
+              <div className="flex items-center gap-3 bg-white px-4 py-2.5">
+                <div className="hidden items-center gap-2 text-[#64748b] sm:flex">
+                  <ArrowLeft className="size-4" />
+                  <ArrowRight className="size-4 opacity-40" />
+                  <RefreshCw className="size-3.5" />
                 </div>
-                <span className="hidden font-mono text-[10px] tracking-[1.2px] text-evidence-gold sm:inline">
-                  SAFE GUIDE · {checkedCount}/{PROTECTION_TIPS.length} APPLIED
+
+                <div className="flex flex-1 items-center gap-2 rounded-full border border-[#cbd5e1] bg-[#f1f5f9] px-3.5 py-1.5 font-mono text-xs text-[#334155]">
+                  <Lock className="size-3.5 shrink-0 text-[#16a34a]" />
+                  <span className="truncate">{currentTabMeta.url}</span>
+                </div>
+
+                <span className="hidden rounded-full bg-[#fef2f2] px-3 py-1 font-mono text-[10px] font-semibold text-[#b3262d] sm:inline">
+                  {checkedCount}/{PROTECTION_TIPS.length} TIPS DONE
                 </span>
               </div>
             </div>
 
-            {/* Browser Viewport Content */}
-            <div className="flex-1 overflow-y-auto p-5 sm:p-8">
+            {/* White Browser Page Body */}
+            <div className="flex-1 overflow-y-auto bg-white p-5 sm:p-8">
+              {/* Prominent Search Bar Header */}
+              <div className="mb-7 flex flex-col items-center gap-3 border-b border-[#e2e8f0] pb-6">
+                <div className="relative flex w-full max-w-2xl items-center">
+                  <Search className="pointer-events-none absolute left-4 size-4 text-[#64748b]" />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      if (activeTab !== "tips") setActiveTab("tips");
+                    }}
+                    placeholder="Search protection tips (e.g. phishing, MFA, passwords, OTP)..."
+                    aria-label="Search cyber protection tips"
+                    className="w-full rounded-full border border-[#cbd5e1] bg-[#f8fafc] py-3 pr-4 pl-11 text-sm text-[#0f172a] placeholder:text-[#64748b] focus:border-[#b3262d] focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {QUICK_SEARCHES.map((chip) => (
+                    <button
+                      key={chip.label}
+                      type="button"
+                      onClick={() => {
+                        playUiSound("hover", soundEnabled);
+                        setActiveTab(chip.tab);
+                        setSearchQuery(chip.query);
+                      }}
+                      className="cursor-pointer rounded-full border border-[#cbd5e1] bg-[#f8fafc] px-3 py-1 text-xs text-[#334155] transition-colors hover:border-[#b3262d] hover:bg-[#fef2f2] hover:text-[#b3262d]"
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                  {searchQuery ? (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      className="cursor-pointer rounded-full bg-[#e2e8f0] px-3 py-1 text-xs font-medium text-[#0f172a]"
+                    >
+                      Clear search ×
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
               <AnimatePresence mode="wait">
                 {/* TAB 1: PROTECTION TIPS */}
                 {activeTab === "tips" ? (
                   <motion.div
                     key="tab-tips"
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.2 }}
-                    className="flex flex-col gap-6"
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.18 }}
+                    className="flex flex-col gap-5"
                   >
-                    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#262a38] pb-5">
+                    <div className="flex flex-wrap items-end justify-between gap-2">
                       <div>
-                        <p className="font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
-                          DIGITAL SAFETY PLAYBOOK / HOW TO PROTECT YOURSELF
+                        <p className="font-mono text-[11px] font-semibold tracking-wider text-[#b3262d]">
+                          DIGITAL SAFETY PLAYBOOK
                         </p>
-                        <h2 className="mt-1 font-display text-[44px] leading-none text-text-primary sm:text-[56px]">
-                          6 WAYS TO AVOID POST-BREACH ATTACKS
+                        <h2 className="mt-1 font-display text-[40px] leading-none text-[#0f172a] sm:text-[50px]">
+                          HOW TO PROTECT YOURSELF &amp; AVOID SCAMS
                         </h2>
                       </div>
-                      <div className="rounded-lg border border-evidence-gold/40 bg-evidence-gold/10 px-4 py-2 font-mono text-[11px] text-evidence-gold">
-                        CHECKLIST: {checkedCount} / {PROTECTION_TIPS.length}{" "}
-                        DONE
+                      <span className="font-mono text-xs text-[#64748b]">
+                        Showing {filteredTips.length} of{" "}
+                        {PROTECTION_TIPS.length} guides
+                      </span>
+                    </div>
+
+                    {filteredTips.length === 0 ? (
+                      <div className="rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-8 text-center text-sm text-[#475569]">
+                        No protection tips matched &ldquo;{searchQuery}&rdquo;.
+                        Try searching &ldquo;phishing&rdquo;, &ldquo;MFA&rdquo;,
+                        or &ldquo;passwords&rdquo;.
                       </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                      {PROTECTION_TIPS.map((tip) => {
-                        const done = Boolean(checkedTips[tip.id]);
-                        return (
-                          <button
-                            key={tip.id}
-                            type="button"
-                            role="checkbox"
-                            aria-checked={done}
-                            onClick={() => {
-                              playUiSound("check", soundEnabled);
-                              onToggleTip(tip.id);
-                            }}
-                            className={`flex cursor-pointer flex-col gap-3 rounded-lg border p-5 text-left transition-all ${
-                              done
-                                ? "border-[#4ea86d] bg-[#14231c]"
-                                : "border-[#2a2f40] bg-[#191c26] hover:border-accent-red-soft"
-                            }`}
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <span className="font-mono text-[11px] tracking-[1.3px] text-accent-red-soft">
-                                TIP {tip.number}
-                              </span>
-                              <span
-                                className={`flex size-5 shrink-0 items-center justify-center rounded border ${
-                                  done
-                                    ? "border-[#4ea86d] bg-[#4ea86d] text-[#0b120e]"
-                                    : "border-[#4d546b]"
-                                }`}
-                              >
-                                {done ? <Check className="size-3.5" /> : null}
-                              </span>
-                            </div>
-
-                            <h3 className="font-display text-[26px] leading-tight text-text-primary">
-                              {tip.title}
-                            </h3>
-                            <p className="text-xs leading-relaxed text-text-secondary">
-                              <strong className="text-text-primary">
-                                Why:{" "}
-                              </strong>
-                              {tip.why}
-                            </p>
-                            <p className="border-l-2 border-accent-red pl-3 text-xs leading-relaxed text-text-primary">
-                              <strong>Do this: </strong>
-                              {tip.how}
-                            </p>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    ) : (
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        {filteredTips.map((tip) => {
+                          const done = Boolean(checkedTips[tip.id]);
+                          return (
+                            <button
+                              key={tip.id}
+                              type="button"
+                              role="checkbox"
+                              aria-checked={done}
+                              onClick={() => {
+                                playUiSound("check", soundEnabled);
+                                onToggleTip(tip.id);
+                              }}
+                              className={`flex cursor-pointer flex-col gap-2.5 rounded-xl border p-5 text-left transition-all ${
+                                done
+                                  ? "border-[#16a34a] bg-[#f0fdf4]"
+                                  : "border-[#e2e8f0] bg-[#f8fafc] hover:border-[#b3262d] hover:bg-white"
+                              }`}
+                            >
+                              <div className="flex items-start justify-between gap-3">
+                                <span className="font-mono text-[11px] font-bold text-[#b3262d]">
+                                  TIP {tip.number}
+                                </span>
+                                <span
+                                  className={`flex size-5 shrink-0 items-center justify-center rounded border ${
+                                    done
+                                      ? "border-[#16a34a] bg-[#16a34a] text-white"
+                                      : "border-[#94a3b8] bg-white"
+                                  }`}
+                                >
+                                  {done ? <Check className="size-3.5" /> : null}
+                                </span>
+                              </div>
+                              <h3 className="text-base font-bold text-[#0f172a]">
+                                {tip.title}
+                              </h3>
+                              <p className="text-xs leading-relaxed text-[#475569]">
+                                <strong className="text-[#0f172a]">Why: </strong>
+                                {tip.why}
+                              </p>
+                              <p className="border-l-2 border-[#b3262d] pl-3 text-xs leading-relaxed text-[#0f172a]">
+                                <strong>Do this: </strong>
+                                {tip.how}
+                              </p>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </motion.div>
                 ) : null}
 
-                {/* TAB 2: SPOT THE SCAM + 3-QUESTION QUIZ */}
+                {/* TAB 2: SPOT THE SCAM + QUIZ */}
                 {activeTab === "scam" ? (
                   <motion.div
                     key="tab-scam"
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.2 }}
-                    className="grid grid-cols-1 gap-8 lg:grid-cols-12"
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.18 }}
+                    className="grid grid-cols-1 gap-7 lg:grid-cols-12"
                   >
-                    {/* Left: Red flags cheat sheet */}
                     <div className="flex flex-col gap-4 lg:col-span-5">
-                      <p className="font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
+                      <p className="font-mono text-[11px] font-bold text-[#b3262d]">
                         SCAM RED FLAGS
                       </p>
-                      <h2 className="font-display text-[42px] leading-none">
+                      <h2 className="font-display text-[40px] leading-none text-[#0f172a]">
                         HOW PHISHING TRICKS YOU
                       </h2>
-                      <div className="rounded-lg border border-accent-red/50 bg-[#211316] p-4 font-mono text-xs leading-relaxed text-text-primary">
-                        <p className="text-[10px] text-accent-red-soft">
+                      <div className="rounded-xl border border-[#fca5a5] bg-[#fef2f2] p-4 font-mono text-xs leading-relaxed text-[#7f1d1d]">
+                        <p className="text-[10px] font-bold text-[#b3262d]">
                           EXAMPLE FAKE SMS (FICTIONAL)
                         </p>
                         <p className="mt-2">
                           &ldquo;URGENT: Your PhilHealth PIN will be deactivated
-                          in 2 hours. Verify immediately at
+                          in 2 hours. Verify at
                           http://philhealth-verify-now.example&rdquo;
                         </p>
                       </div>
-                      <ul className="flex flex-col gap-2.5 text-sm text-text-secondary">
+                      <ul className="flex flex-col gap-2 text-sm text-[#334155]">
                         <li>
-                          • <strong className="text-text-primary">Fake urgency:</strong>{" "}
-                          &ldquo;Act in 2 hours or lose benefits.&rdquo;
+                          • <strong>Fake urgency:</strong> Pressures you to act
+                          before thinking.
                         </li>
                         <li>
-                          • <strong className="text-text-primary">Lookalike links:</strong>{" "}
-                          Never trust shortened or misspelled URLs.
+                          • <strong>Lookalike links:</strong> Never click random
+                          domains in texts.
                         </li>
                         <li>
-                          • <strong className="text-text-primary">Asking for OTPs:</strong>{" "}
-                          Real agencies never ask for your password or OTP.
+                          • <strong>OTP requests:</strong> Real agencies never
+                          ask for your password or OTP.
                         </li>
                       </ul>
                     </div>
 
-                    {/* Right: Interactive 3-Question Challenge */}
-                    <div className="flex flex-col justify-between rounded-lg border border-[#2a2f40] bg-[#191c26] p-6 lg:col-span-7">
+                    <div className="flex flex-col justify-between rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-6 lg:col-span-7">
                       {!finished ? (
                         <div className="flex flex-col gap-4">
-                          <div className="flex items-center justify-between font-mono text-[10px] tracking-[1.3px]">
-                            <span className="text-accent-red-soft">
-                              PRACTICE TEST / {currentQ.indexLabel}
-                            </span>
-                            <span className="text-text-secondary">
-                              ZERO PERSONAL DATA COLLECTED
-                            </span>
-                          </div>
-                          <h3 className="font-display text-[32px] leading-none">
+                          <span className="font-mono text-[10px] font-bold text-[#b3262d]">
+                            PRACTICE TEST · {currentQ.indexLabel}
+                          </span>
+                          <h3 className="text-xl font-bold text-[#0f172a]">
                             {currentQ.headlineLines[0]}{" "}
                             {currentQ.headlineLines[1]}
                           </h3>
-                          <p className="text-sm text-text-secondary">
+                          <p className="text-sm text-[#475569]">
                             {currentQ.prompt}
                           </p>
-                          <div className="flex flex-col gap-2.5">
+                          <div className="flex flex-col gap-2">
                             {currentQ.options.map((opt) => {
                               const picked = pickedOpt?.letter === opt.letter;
                               const style = pickedOpt
                                 ? opt.isSafe
-                                  ? "border-[#4ea86d] bg-[#14231c]"
+                                  ? "border-[#16a34a] bg-[#f0fdf4]"
                                   : picked
-                                    ? "border-accent-red bg-[#261416]"
-                                    : "border-[#2a2f40] opacity-50"
-                                : "border-[#2a2f40] bg-[#13151d] hover:border-text-primary";
+                                    ? "border-[#dc2626] bg-[#fef2f2]"
+                                    : "border-[#e2e8f0] opacity-50"
+                                : "border-[#cbd5e1] bg-white hover:border-[#0f172a]";
                               return (
                                 <button
                                   key={opt.letter}
@@ -398,9 +475,9 @@ export function PcBrowserModal({
                                     setPickedOpt(opt);
                                     if (opt.isSafe) setScore((s) => s + 1);
                                   }}
-                                  className={`flex cursor-pointer items-start gap-3 rounded border px-4 py-3 text-left text-sm transition-all ${style}`}
+                                  className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 text-left text-sm text-[#0f172a] transition-all ${style}`}
                                 >
-                                  <span className="font-mono text-xs text-accent-red-soft">
+                                  <span className="font-mono font-bold text-[#b3262d]">
                                     {opt.letter}
                                   </span>
                                   <span>{opt.text}</span>
@@ -409,13 +486,13 @@ export function PcBrowserModal({
                             })}
                           </div>
                           {pickedOpt ? (
-                            <div className="mt-2 flex flex-col gap-2 border-l-2 border-accent-red bg-[#13151d] p-4">
-                              <p className="font-mono text-[10px] text-accent-red-soft">
+                            <div className="border-l-2 border-[#b3262d] bg-white p-4 text-xs text-[#334155]">
+                              <p className="font-mono font-bold text-[#b3262d]">
                                 {pickedOpt.isSafe
-                                  ? "● SAFE CHOICE"
-                                  : "● SAFER CHOICE AVAILABLE"}
+                                  ? "✓ SAFE CHOICE"
+                                  : "✕ SAFER CHOICE AVAILABLE"}
                               </p>
-                              <p className="text-xs leading-relaxed text-text-secondary">
+                              <p className="mt-1">
                                 {currentQ.feedbackExplanation}
                               </p>
                               <button
@@ -428,7 +505,7 @@ export function PcBrowserModal({
                                     setFinished(true);
                                   }
                                 }}
-                                className="mt-1 w-fit cursor-pointer bg-accent-red px-4 py-2 font-mono text-[10px] tracking-[1.2px] text-text-primary"
+                                className="mt-2.5 cursor-pointer rounded bg-[#b3262d] px-4 py-2 font-mono text-[10px] font-semibold text-white"
                               >
                                 {qIndex < CHALLENGE_QUESTIONS.length - 1
                                   ? "NEXT SCENARIO →"
@@ -439,15 +516,15 @@ export function PcBrowserModal({
                         </div>
                       ) : (
                         <div className="flex flex-col gap-4 py-4">
-                          <p className="font-mono text-xs text-evidence-gold">
+                          <p className="font-mono text-xs font-bold text-[#16a34a]">
                             SCORE: 0{score} / 03 SAFE DECISIONS
                           </p>
-                          <h3 className="font-display text-[48px] leading-none">
+                          <h3 className="font-display text-[44px] leading-none text-[#0f172a]">
                             PAUSE. VERIFY. PROTECT.
                           </h3>
-                          <p className="text-sm leading-relaxed text-text-secondary">
-                            You now have the core instincts to spot post-breach
-                            phishing and protect your accounts.
+                          <p className="text-sm text-[#475569]">
+                            You now know how to spot post-breach phishing links
+                            and protect your accounts.
                           </p>
                           <button
                             type="button"
@@ -457,7 +534,7 @@ export function PcBrowserModal({
                               setScore(0);
                               setFinished(false);
                             }}
-                            className="inline-flex w-fit cursor-pointer items-center gap-2 border border-[#3a4054] px-4 py-2 font-mono text-[10px] tracking-[1.2px]"
+                            className="inline-flex w-fit cursor-pointer items-center gap-2 rounded border border-[#cbd5e1] bg-white px-4 py-2 font-mono text-[10px] font-semibold text-[#0f172a]"
                           >
                             <RotateCcw className="size-3.5" />
                             <span>TRY AGAIN</span>
@@ -468,21 +545,21 @@ export function PcBrowserModal({
                   </motion.div>
                 ) : null}
 
-                {/* TAB 3: HOW MEDUSA WORKS (GENERAL EXPLANATION) */}
+                {/* TAB 3: HOW MEDUSA WORKS */}
                 {activeTab === "medusa" ? (
                   <motion.div
                     key="tab-medusa"
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.2 }}
-                    className="flex flex-col gap-6"
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.18 }}
+                    className="flex flex-col gap-5"
                   >
                     <div>
-                      <p className="font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
+                      <p className="font-mono text-[11px] font-bold text-[#b3262d]">
                         GENERAL EXPLANATION · NON-OPERATIONAL MODEL
                       </p>
-                      <h2 className="mt-1 font-display text-[48px] leading-none">
+                      <h2 className="mt-1 font-display text-[44px] leading-none text-[#0f172a]">
                         THE DOUBLE THREAT OF RANSOMWARE
                       </h2>
                     </div>
@@ -514,10 +591,10 @@ export function PcBrowserModal({
                             playUiSound("open", soundEnabled);
                             setSimStage(id);
                           }}
-                          className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-4 py-3.5 font-mono text-[11px] transition-colors ${
+                          className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-4 py-3.5 font-mono text-[11px] font-semibold transition-colors ${
                             simStage === id
-                              ? "border-accent-red bg-accent-red text-text-primary"
-                              : "border-[#2a2f40] bg-[#191c26] text-text-secondary hover:text-text-primary"
+                              ? "border-[#b3262d] bg-[#b3262d] text-white"
+                              : "border-[#cbd5e1] bg-[#f8fafc] text-[#334155] hover:border-[#0f172a]"
                           }`}
                         >
                           <Icon className="size-4 shrink-0" />
@@ -526,15 +603,15 @@ export function PcBrowserModal({
                       ))}
                     </div>
 
-                    <div className="rounded-lg border border-[#2a2f40] bg-[#0d0f15] p-6">
-                      <p className="font-mono text-xs text-accent-red-soft">
+                    <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-6">
+                      <p className="font-mono text-xs font-bold text-[#b3262d]">
                         {simStage === "normal"
                           ? "AVAILABILITY: ONLINE · CONFIDENTIALITY: PROTECTED"
                           : simStage === "locked"
                             ? "AVAILABILITY: DISRUPTED · SERVICES TAKEN OFFLINE"
                             : "CONFIDENTIALITY: COMPROMISED · BACKUPS CANNOT UNDO A LEAK"}
                       </p>
-                      <p className="mt-3 text-base leading-relaxed text-text-secondary">
+                      <p className="mt-3 text-sm leading-relaxed text-[#334155]">
                         {simStage === "normal"
                           ? "Authorized staff process member services while technical, physical, and organizational safeguards protect personal records under RA 10173."
                           : simStage === "locked"
@@ -549,17 +626,17 @@ export function PcBrowserModal({
                 {activeTab === "links" ? (
                   <motion.div
                     key="tab-links"
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.2 }}
-                    className="flex flex-col gap-5"
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.18 }}
+                    className="flex flex-col gap-4"
                   >
                     <div>
-                      <p className="font-mono text-[11px] tracking-[1.4px] text-evidence-gold">
+                      <p className="font-mono text-[11px] font-bold text-[#b3262d]">
                         VERIFIED GOVERNMENT &amp; PRIVACY CHANNELS
                       </p>
-                      <h2 className="mt-1 font-display text-[48px] leading-none">
+                      <h2 className="mt-1 font-display text-[44px] leading-none text-[#0f172a]">
                         OFFICIAL RESOURCES &amp; SOURCES
                       </h2>
                     </div>
@@ -571,17 +648,17 @@ export function PcBrowserModal({
                           href={src.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center justify-between gap-4 rounded-lg border border-[#2a2f40] bg-[#191c26] px-5 py-4 transition-colors hover:border-accent-red-soft"
+                          className="flex items-center justify-between gap-4 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-5 py-4 transition-colors hover:border-[#b3262d] hover:bg-white"
                         >
                           <div>
-                            <p className="font-mono text-[10px] text-accent-red-soft">
+                            <p className="font-mono text-[10px] font-bold text-[#b3262d]">
                               0{idx + 1} · {src.publishedAt}
                             </p>
-                            <p className="mt-0.5 text-sm font-medium text-text-primary">
+                            <p className="mt-0.5 text-sm font-semibold text-[#0f172a]">
                               {src.title}
                             </p>
                           </div>
-                          <ExternalLink className="size-4 shrink-0 text-text-secondary" />
+                          <ExternalLink className="size-4 shrink-0 text-[#64748b]" />
                         </a>
                       ))}
                     </div>
@@ -589,13 +666,13 @@ export function PcBrowserModal({
                     <div className="flex flex-wrap gap-5 pt-2 font-mono text-[11px]">
                       <Link
                         href="/sources"
-                        className="text-text-primary underline underline-offset-4 hover:text-accent-red-soft"
+                        className="font-semibold text-[#b3262d] underline underline-offset-4"
                       >
                         OPEN FULL /SOURCES ARCHIVE ↗
                       </Link>
                       <Link
                         href="/about"
-                        className="text-text-secondary underline underline-offset-4 hover:text-text-primary"
+                        className="text-[#475569] underline underline-offset-4 hover:text-[#0f172a]"
                       >
                         ABOUT THIS ADVOCACY PROJECT
                       </Link>

@@ -267,7 +267,7 @@ export function InteractiveBroadsheet({
             {/* Newspaper Body Area */}
             <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-9 sm:py-5">
               <AnimatePresence mode="wait" custom={direction}>
-                {/* PAGE 1: FRONT PAGE — EXACT NEWSPAPER.JPG COMPOSITION */}
+                {/* PAGE 1: DENSE 3-COLUMN REAL NEWSPAPER — BLURRED FILLER + RED-CIRCLED MEDUSA FACTS */}
                 {page === 0 ? (
                   <motion.div
                     key="p1"
@@ -277,84 +277,160 @@ export function InteractiveBroadsheet({
                     transition={{ duration: 0.22 }}
                     className="flex flex-col gap-5"
                   >
-                    <h1 className="text-center font-serif text-2xl font-bold tracking-[0.04em] text-[#1c1a17] uppercase sm:text-4xl">
-                      {activeEvent.modalTitle}
-                    </h1>
+                    {/* Main Banner Headline with hand-drawn red ink underline */}
+                    <div className="relative text-center">
+                      <h1 className="font-serif text-2xl font-bold tracking-[0.04em] text-[#1c1a17] uppercase sm:text-4xl">
+                        MEDUSA RANSOMWARE STRIKES{" "}
+                        <span className="relative inline-block px-2 text-[#b3262d]">
+                          PHILHEALTH
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 220 64"
+                            preserveAspectRatio="none"
+                            className="pointer-events-none absolute -inset-x-2 -inset-y-1.5 size-[calc(100%+16px)]"
+                          >
+                            <ellipse
+                              cx="110"
+                              cy="32"
+                              rx="102"
+                              ry="26"
+                              fill="none"
+                              stroke="#b3262d"
+                              strokeWidth="3.5"
+                              strokeDasharray="600"
+                              transform="rotate(-2 110 32)"
+                            />
+                          </svg>
+                        </span>
+                      </h1>
+                    </div>
 
-                    {/* 2-Column Classic Newspaper Layout: Print Column Left + Grayscale Photo Right */}
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
-                      <div className="flex flex-col gap-4 font-serif text-xs leading-[1.7] tracking-[0.03em] text-[#22201c] uppercase sm:text-[13px] md:col-span-6">
-                        <p className="font-semibold">
-                          {activeEvent.modalSummary}
+                    {/* Dense 3-Column Broadsheet Grid: Blurred filler surrounds razor-sharp red-circled key facts */}
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
+                      {/* COLUMN 1: Blurred surrounding newspaper copy + Circled Key Date & Fact */}
+                      <div className="flex flex-col gap-3.5 border-[#3d3932]/30 font-serif text-[11px] leading-[1.65] text-[#22201c] md:col-span-4 md:border-r md:pr-4">
+                        <p
+                          aria-hidden="true"
+                          className="select-none blur-[1.7px] opacity-55 uppercase"
+                        >
+                          MANILA — REGIONAL COMMUTER RAIL SCHEDULES ADJUSTED
+                          AHEAD OF EVENING RAINFALL ACROSS METRO CORRIDORS AS
+                          LOCAL OFFICES PREPARE QUARTERLY INFRASTRUCTURE
+                          REVIEWS AND MUNICIPAL BUDGET HEARINGS FOR THE COMING
+                          FISCAL TERM.
+                        </p>
+
+                        {/* UNBLURRED, RED-INK CIRCLED IMPORTANT FACT */}
+                        <div className="relative rounded-[22px] border-[2.5px] border-[#b3262d] bg-[#f5efe0] p-3.5 shadow-sm">
+                          <span className="absolute -top-2.5 left-3 bg-[#ebe6da] px-1.5 font-mono text-[9px] font-bold tracking-wider text-[#b3262d]">
+                            CIRCLED FACT · {activeEvent.shortDate} 2023
+                          </span>
+                          <p className="font-serif text-xs font-bold leading-snug text-[#141312] uppercase">
+                            {activeEvent.modalTitle}
+                          </p>
+                          <p className="mt-1.5 text-xs leading-relaxed text-[#1c1a17]">
+                            {activeEvent.modalSummary}
+                          </p>
+                        </div>
+
+                        <p
+                          aria-hidden="true"
+                          className="select-none blur-[1.7px] opacity-55 uppercase"
+                        >
+                          MEANWHILE, MARKET ANALYSTS NOTED STEADY RETAIL VOLUME
+                          IN PROVINCIAL TRADING CENTERS WHILE WEATHER ADVISORIES
+                          REMINDED COASTAL RESIDENTS TO MONITOR EVENING TIDE
+                          BULLETINS ISSUED BY LOCAL AUTHORITIES.
+                        </p>
+                      </div>
+
+                      {/* COLUMN 2: Center Archival Photo + Red-Circled Context Callout */}
+                      <div className="flex flex-col gap-3.5 border-[#3d3932]/30 md:col-span-4 md:border-r md:pr-4">
+                        <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#3d3932] bg-[#2a2824]">
+                          <Image
+                            src="/images/institutional-exterior.png"
+                            alt="Archival illustrative photograph of an institutional building"
+                            fill
+                            sizes="(max-width: 768px) 100vw, 320px"
+                            className="object-cover grayscale contrast-125 sepia-[0.18]"
+                          />
+                        </div>
+                        <p className="font-mono text-[9px] tracking-wide text-[#4f4b43] uppercase">
+                          ILLUSTRATIVE PHOTO · NOT ACTUAL INCIDENT EVIDENCE
                         </p>
 
                         {activeEvent.contextLabel && activeEvent.contextNote ? (
-                          <p className="border-l-2 border-[#b3262d] pl-3 text-[#1c1a17]">
-                            &ldquo;{activeEvent.contextNote}&rdquo; —{" "}
-                            <span className="text-[#b3262d]">
-                              {activeEvent.contextLabel}
-                            </span>
-                          </p>
+                          <div className="relative rounded-[18px] border-2 border-dashed border-[#b3262d] bg-[#f4e6e4]/70 p-3">
+                            <p className="font-mono text-[9px] font-bold tracking-wider text-[#b3262d]">
+                              RED-INK NOTE · {activeEvent.contextLabel}
+                            </p>
+                            <p className="mt-1 font-serif text-xs font-semibold leading-relaxed text-[#1c1a17]">
+                              {activeEvent.contextNote}
+                            </p>
+                          </div>
                         ) : null}
 
-                        <p className="text-[11px] opacity-80">
-                          SOURCE ATTRIBUTION: {activeEvent.sourceBadge} ·
-                          EVIDENCE STATUS: CONFIRMED PUBLIC RECORD.
+                        <p
+                          aria-hidden="true"
+                          className="select-none font-serif text-[11px] leading-[1.6] blur-[1.7px] opacity-55 uppercase"
+                        >
+                          CIVIC ORGANIZATIONS AND UNIVERSITY GROUPS CONTINUE
+                          WEEKLY SEMINARS ON PUBLIC SERVICE MODERNIZATION AND
+                          DIGITAL LITERACY PROGRAMS ACROSS BARANGAY HALLS.
                         </p>
+                      </div>
+
+                      {/* COLUMN 3: Blurred Filler + Clickable Red-Circled Timeline Dates + Official Source */}
+                      <div className="flex flex-col justify-between gap-3.5 md:col-span-4">
+                        <p
+                          aria-hidden="true"
+                          className="select-none font-serif text-[11px] leading-[1.6] blur-[1.7px] opacity-55 uppercase"
+                        >
+                          PUBLIC UTILITY OPERATORS ANNOUNCED ROUTINE WEEKEND
+                          MAINTENANCE ALONG NORTHERN ARTERIAL ROADS STARTING AT
+                          MIDNIGHT THROUGH EARLY SUNDAY MORNING HOURS.
+                        </p>
+
+                        <div className="flex flex-col gap-2">
+                          <p className="font-mono text-[9px] font-bold tracking-wider text-[#b3262d] uppercase">
+                            CLICK A CIRCLED DATE TO FOCUS:
+                          </p>
+                          {TIMELINE_EVENTS.map((ev, idx) => {
+                            const selected = idx === selectedEventIdx;
+                            return (
+                              <button
+                                key={ev.id}
+                                type="button"
+                                onClick={() => {
+                                  playUiSound("paper", soundEnabled);
+                                  setSelectedEventIdx(idx);
+                                }}
+                                className={`cursor-pointer rounded-full border-2 px-3 py-2 text-left font-mono text-[10px] transition-all ${
+                                  selected
+                                    ? "border-[#b3262d] bg-[#b3262d] text-[#ebe6da] shadow-sm"
+                                    : "border-[#b3262d]/60 bg-[#f5efe0] text-[#1c1a17] hover:border-[#b3262d]"
+                                }`}
+                              >
+                                <span className="font-bold">
+                                  {ev.shortDate} 2023
+                                </span>{" "}
+                                — {ev.title}
+                              </button>
+                            );
+                          })}
+                        </div>
 
                         {activeSource ? (
                           <a
                             href={activeSource.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex w-fit items-center gap-1.5 border border-[#1c1a17] px-3 py-1.5 font-mono text-[10px] font-semibold tracking-wider text-[#1c1a17] transition-colors hover:bg-[#1c1a17] hover:text-[#ebe6da]"
+                            className="inline-flex w-full items-center justify-center gap-1.5 border-2 border-[#1c1a17] bg-[#1c1a17] px-3 py-2 font-mono text-[10px] font-semibold tracking-wider text-[#ebe6da] transition-colors hover:bg-[#b3262d] hover:border-[#b3262d]"
                           >
                             <span>READ OFFICIAL SOURCE</span>
                             <ExternalLink className="size-3" />
                           </a>
                         ) : null}
-                      </div>
-
-                      {/* Right: Grayscale Archival Photo + Caption (like the train photo in newspaper.jpg!) */}
-                      <div className="flex flex-col gap-3 md:col-span-6">
-                        <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#3d3932] bg-[#2a2824]">
-                          <Image
-                            src="/images/institutional-exterior.png"
-                            alt="Archival illustrative photograph of an institutional building"
-                            fill
-                            sizes="(max-width: 768px) 100vw, 440px"
-                            className="object-cover grayscale contrast-125 sepia-[0.18]"
-                          />
-                        </div>
-                        <p className="font-serif text-[11px] font-semibold leading-relaxed tracking-[0.03em] text-[#26231e] uppercase">
-                          ILLUSTRATIVE RECONSTRUCTION — NOT AN INCIDENT
-                          PHOTOGRAPH. SELECT ANOTHER DATE BELOW TO FOLLOW THE
-                          TIMELINE DAY BY DAY.
-                        </p>
-
-                        {/* Clickable Timeline Clipping Switcher */}
-                        <div className="grid grid-cols-2 gap-2 pt-1">
-                          {TIMELINE_EVENTS.map((ev, idx) => (
-                            <button
-                              key={ev.id}
-                              type="button"
-                              onClick={() => {
-                                playUiSound("paper", soundEnabled);
-                                setSelectedEventIdx(idx);
-                              }}
-                              className={`cursor-pointer border border-[#3d3932] px-2.5 py-2 text-left font-mono text-[10px] transition-colors ${
-                                idx === selectedEventIdx
-                                  ? "bg-[#1c1a17] text-[#ebe6da]"
-                                  : "bg-[#e3dccb] text-[#1c1a17] hover:bg-[#d5cdb9]"
-                              }`}
-                            >
-                              <span className="block font-bold text-[#b3262d]">
-                                {ev.shortDate} {ev.year}
-                              </span>
-                              <span className="block truncate">{ev.title}</span>
-                            </button>
-                          ))}
-                        </div>
                       </div>
                     </div>
                   </motion.div>

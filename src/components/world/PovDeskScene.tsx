@@ -14,6 +14,7 @@ type PovDeskSceneProps = {
   onOpenNewspaper: () => void;
   onOpenPcBrowser: () => void;
   onOpenPhone: () => void;
+  onOpenCalendar: () => void;
 };
 
 export function PovDeskScene({
@@ -24,6 +25,7 @@ export function PovDeskScene({
   onOpenNewspaper,
   onOpenPcBrowser,
   onOpenPhone,
+  onOpenCalendar,
 }: PovDeskSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [lampOn, setLampOn] = useState(true);
@@ -168,33 +170,47 @@ export function PovDeskScene({
               <circle cx="1082" cy="146" r="11" fill="#357a47" />
               <circle cx="1106" cy="145" r="11" fill="#357a47" />
 
-              {/* Wall Calendar ("SEP 2023") */}
-              <rect x="984" y="226" width="110" height="106" rx="4" fill="#ece7dc" />
-              <rect x="984" y="226" width="110" height="28" rx="4" fill="#b3262d" />
-              <text
-                x="1039"
-                y="245"
-                textAnchor="middle"
-                fill="#ece7dc"
-                stroke="none"
-                fontFamily="monospace"
-                fontSize="11"
-                fontWeight="700"
+              {/* CLICKABLE Wall Calendar ("SEP 2023") */}
+              <g
+                onClick={() => {
+                  playUiSound("paper", soundEnabled);
+                  onOpenCalendar();
+                }}
+                onMouseEnter={() => {
+                  playUiSound("hover", soundEnabled);
+                  setHoveredItem("Click Wall Calendar — View Sep–Oct 2023 Incident Dates");
+                }}
+                onMouseLeave={() => setHoveredItem(null)}
+                className="cursor-pointer transition-transform duration-200 hover:scale-105"
+                style={{ transformOrigin: "1039px 279px" }}
               >
-                SEP 2023
-              </text>
-              <text
-                x="1039"
-                y="298"
-                textAnchor="middle"
-                fill="#141312"
-                stroke="none"
-                fontFamily="var(--font-bebas-neue), sans-serif"
-                fontSize="44"
-              >
-                22
-              </text>
-              <circle cx="1039" cy="285" r="24" fill="none" stroke="#b3262d" strokeWidth="2.5" strokeDasharray="6 3" />
+                <rect x="984" y="226" width="110" height="106" rx="4" fill="#ece7dc" />
+                <rect x="984" y="226" width="110" height="28" rx="4" fill="#b3262d" />
+                <text
+                  x="1039"
+                  y="245"
+                  textAnchor="middle"
+                  fill="#ece7dc"
+                  stroke="none"
+                  fontFamily="monospace"
+                  fontSize="11"
+                  fontWeight="700"
+                >
+                  SEP 2023
+                </text>
+                <text
+                  x="1039"
+                  y="298"
+                  textAnchor="middle"
+                  fill="#141312"
+                  stroke="none"
+                  fontFamily="var(--font-bebas-neue), sans-serif"
+                  fontSize="44"
+                >
+                  22
+                </text>
+                <circle cx="1039" cy="285" r="24" fill="none" stroke="#b3262d" strokeWidth="2.5" strokeDasharray="6 3" />
+              </g>
             </g>
 
             {/* WOODEN DESK SURFACE (First-Person POV) */}
@@ -300,37 +316,52 @@ export function PovDeskScene({
               <rect x="546" y="392" width="68" height="44" fill="#2b3040" />
               <rect x="486" y="426" width="188" height="16" rx="5" fill="#3a4156" />
               <rect x="376" y="148" width="408" height="252" rx="14" fill="#282d3d" />
-              <rect x="394" y="166" width="372" height="214" rx="6" fill="#121622" strokeWidth="3" />
+              {/* Crisp WHITE Browser Screen Inside Monitor */}
+              <rect x="394" y="166" width="372" height="214" rx="6" fill="#ffffff" strokeWidth="3" />
 
-              {/* Mini Browser Bar */}
-              <rect x="394" y="166" width="372" height="28" rx="4" fill="#1d2233" strokeWidth="2.5" />
-              <circle cx="410" cy="180" r="4.5" fill="#df575c" stroke="none" />
-              <circle cx="424" cy="180" r="4.5" fill="#d5a34a" stroke="none" />
-              <circle cx="438" cy="180" r="4.5" fill="#4ea86d" stroke="none" />
-              <rect x="456" y="173" width="220" height="14" rx="4" fill="#0d1018" stroke="none" />
-              <text x="466" y="183" fill="#a4a29e" stroke="none" fontFamily="monospace" fontSize="8.5">
-                safe.afterthebreach.ph/protect
+              {/* Mini White Browser Chrome */}
+              <rect x="394" y="166" width="372" height="28" rx="4" fill="#e8eaed" strokeWidth="2.5" />
+              <circle cx="410" cy="180" r="4.5" fill="#ff5f56" stroke="none" />
+              <circle cx="424" cy="180" r="4.5" fill="#ffbd2e" stroke="none" />
+              <circle cx="438" cy="180" r="4.5" fill="#27c93f" stroke="none" />
+              <rect x="456" y="172" width="230" height="16" rx="8" fill="#ffffff" stroke="#cfd4dc" strokeWidth="1.2" />
+              <text x="468" y="183" fill="#5f6368" stroke="none" fontFamily="monospace" fontSize="8">
+                safe.afterthebreach.ph
               </text>
 
-              <rect x="412" y="208" width="336" height="62" rx="6" fill="#1d2233" stroke="#b3262d" strokeWidth="2" />
-              <text x="428" y="232" fill="#df575c" stroke="none" fontFamily="monospace" fontSize="10">
-                ● CYBER PROTECTION BROWSER
+              {/* Mini Google-style Search Bar inside White Browser */}
+              <text
+                x="580"
+                y="226"
+                textAnchor="middle"
+                fill="#1f2937"
+                stroke="none"
+                fontFamily="var(--font-bebas-neue), sans-serif"
+                fontSize="24"
+                letterSpacing="1.5"
+              >
+                SAFEWEB SEARCH
               </text>
-              <text x="428" y="256" fill="#f1efe9" stroke="none" fontFamily="var(--font-bebas-neue), sans-serif" fontSize="24" letterSpacing="1.5">
-                HOW TO STAY SAFE AFTER A BREACH
+              <rect x="444" y="236" width="272" height="28" rx="14" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="2" />
+              <text x="462" y="253" fill="#64748b" stroke="none" fontFamily="sans-serif" fontSize="9.5">
+                How to avoid phishing &amp; stay safe...
               </text>
 
-              <rect x="412" y="284" width="104" height="78" rx="5" fill="#1a2230" stroke="#343b52" strokeWidth="2" />
-              <text x="424" y="308" fill="#4ea86d" stroke="none" fontFamily="monospace" fontSize="9">01 MFA</text>
-              <text x="424" y="328" fill="#f1efe9" stroke="none" fontFamily="monospace" fontSize="8">PASSWORDS</text>
+              {/* Mini crisp white tip cards */}
+              <rect x="412" y="280" width="104" height="82" rx="6" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
+              <text x="424" y="304" fill="#b3262d" stroke="none" fontFamily="monospace" fontSize="9" fontWeight="700">01 TIPS</text>
+              <text x="424" y="324" fill="#1e293b" stroke="none" fontFamily="sans-serif" fontSize="8.5">Passwords &amp;</text>
+              <text x="424" y="338" fill="#1e293b" stroke="none" fontFamily="sans-serif" fontSize="8.5">MFA Setup</text>
 
-              <rect x="528" y="284" width="104" height="78" rx="5" fill="#1a2230" stroke="#343b52" strokeWidth="2" />
-              <text x="540" y="308" fill="#d5a34a" stroke="none" fontFamily="monospace" fontSize="9">02 SCAMS</text>
-              <text x="540" y="328" fill="#f1efe9" stroke="none" fontFamily="monospace" fontSize="8">SPOT FAKE</text>
+              <rect x="528" y="280" width="104" height="82" rx="6" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
+              <text x="540" y="304" fill="#b3262d" stroke="none" fontFamily="monospace" fontSize="9" fontWeight="700">02 SCAMS</text>
+              <text x="540" y="324" fill="#1e293b" stroke="none" fontFamily="sans-serif" fontSize="8.5">Spot Fake</text>
+              <text x="540" y="338" fill="#1e293b" stroke="none" fontFamily="sans-serif" fontSize="8.5">Phishing</text>
 
-              <rect x="644" y="284" width="104" height="78" rx="5" fill="#261519" stroke="#b3262d" strokeWidth="2" />
-              <text x="656" y="308" fill="#df575c" stroke="none" fontFamily="monospace" fontSize="9">03 MEDUSA</text>
-              <text x="656" y="328" fill="#f1efe9" stroke="none" fontFamily="monospace" fontSize="8">EXPLAINER</text>
+              <rect x="644" y="280" width="104" height="82" rx="6" fill="#fef2f2" stroke="#fca5a5" strokeWidth="1.5" />
+              <text x="656" y="304" fill="#b3262d" stroke="none" fontFamily="monospace" fontSize="9" fontWeight="700">03 MEDUSA</text>
+              <text x="656" y="324" fill="#1e293b" stroke="none" fontFamily="sans-serif" fontSize="8.5">Ransomware</text>
+              <text x="656" y="338" fill="#1e293b" stroke="none" fontFamily="sans-serif" fontSize="8.5">Guide</text>
 
               {/* Keyboard + Mouse */}
               <polygon points="446,460 704,460 722,508 428,508" fill="#2c3140" />
@@ -535,22 +566,45 @@ export function PovDeskScene({
               </g>
             </g>
 
-            {/* 6. CLICKABLE STEAMING COFFEE MUG (Far Right) */}
+            {/* 6. CLICKABLE STEAMING COFFEE MUG (with continuous rising animated smoke!) */}
             <g
               onClick={() => {
                 playUiSound("check", soundEnabled);
                 setMugToast(true);
                 window.setTimeout(() => setMugToast(false), 2600);
               }}
-              onMouseEnter={() => setHoveredItem("Warm Coffee Mug")}
+              onMouseEnter={() => setHoveredItem("Hot Coffee Mug")}
               onMouseLeave={() => setHoveredItem(null)}
               className="cursor-pointer"
               stroke="#111218"
               strokeWidth="4"
               strokeLinejoin="round"
             >
-              <path d="M 1030 456 Q 1022 440 1034 426" fill="none" stroke="#f4f0e6" strokeOpacity="0.5" strokeWidth="3" strokeLinecap="round" />
-              <path d="M 1050 450 Q 1058 434 1046 420" fill="none" stroke="#f4f0e6" strokeOpacity="0.4" strokeWidth="3" strokeLinecap="round" />
+              {/* Animated rising steam/smoke wisps */}
+              <path
+                d="M 1026 462 Q 1014 442 1028 424 Q 1040 408 1026 392"
+                fill="none"
+                stroke="#f4f0e6"
+                strokeWidth="4"
+                strokeLinecap="round"
+                className="animate-steam-1"
+              />
+              <path
+                d="M 1044 460 Q 1058 438 1042 420 Q 1030 402 1046 384"
+                fill="none"
+                stroke="#f4f0e6"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                className="animate-steam-2"
+              />
+              <path
+                d="M 1062 462 Q 1072 444 1058 428 Q 1048 412 1062 396"
+                fill="none"
+                stroke="#f4f0e6"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                className="animate-steam-3"
+              />
               <path d="M 1078 488 Q 1102 488 1102 512 Q 1102 536 1078 536" fill="none" stroke="#d6cfc2" strokeWidth="11" />
               <path d="M 1078 488 Q 1102 488 1102 512 Q 1102 536 1078 536" fill="none" stroke="#111218" strokeWidth="4" />
               <rect x="1008" y="472" width="72" height="78" rx="10" fill="#ece7dc" />

@@ -132,9 +132,9 @@ export function ExteriorHouseScene({
     setBubbleText(text);
   };
 
-  // World is 2200px wide in SVG coordinates; camera follows the character smoothly!
-  const charWorldX = 180 + (pos / 100) * 1650; // 180..1830 (House door is at x=1290)
-  const cameraPanX = -Math.max(0, Math.min(54, (pos - 22) * 0.85)); // smooth horizontal camera pan %
+  // World is 2200px wide in SVG coordinates; camera follows the character smoothly without cutting off the house!
+  const charWorldX = 180 + (pos / 100) * 1650; // 180..1830 (House door is at x=1302)
+  const cameraPanX = -Math.max(0, Math.min(44, (pos - 18) * 0.72)); // smooth horizontal pan %
 
   const legSwing = isMoving ? Math.sin(walkPhase) * 18 : 0;
   const walkBob = isMoving ? Math.abs(Math.sin(walkPhase)) * -4 : 0;
@@ -196,14 +196,14 @@ export function ExteriorHouseScene({
         </svg>
       ) : null}
 
-      {/* Wide Scrollable / Walkable Neighborhood Street & House SVG */}
+      {/* Wide Scrollable / Walkable Neighborhood Street & House SVG — pulled back so full roof & road stay visible */}
       <div
-        className="relative z-10 h-[86vh] w-[210vw] min-w-[1800px] will-change-transform transition-transform duration-150 ease-out"
+        className="relative z-10 flex h-[88vh] w-[178vw] min-w-[1550px] items-end will-change-transform transition-transform duration-150 ease-out"
         style={{ transform: `translate3d(${cameraPanX}%, 0, 0)` }}
       >
         <svg
-          viewBox="0 0 2200 660"
-          preserveAspectRatio="xMinYMax slice"
+          viewBox="0 -90 2200 760"
+          preserveAspectRatio="xMinYMax meet"
           className="block size-full"
           role="img"
           aria-label="Walkable dusk neighborhood road with streetlamps and the After the Breach study house"

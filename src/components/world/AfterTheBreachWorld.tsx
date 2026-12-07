@@ -7,6 +7,7 @@ import { ExteriorHouseScene } from "@/components/world/ExteriorHouseScene";
 import { PovDeskScene } from "@/components/world/PovDeskScene";
 import { PcBrowserModal } from "@/components/world/PcBrowserModal";
 import { PhonePhishingModal } from "@/components/world/PhonePhishingModal";
+import { CalendarModal } from "@/components/world/CalendarModal";
 import { InteractiveBroadsheet } from "@/components/game/InteractiveBroadsheet";
 import { playUiSound } from "@/lib/sound";
 
@@ -21,6 +22,7 @@ export function AfterTheBreachWorld() {
   const [newspaperOpen, setNewspaperOpen] = useState(false);
   const [pcBrowserOpen, setPcBrowserOpen] = useState(false);
   const [phoneOpen, setPhoneOpen] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [phoneHandled, setPhoneHandled] = useState(false);
   const [checkedTips, setCheckedTips] = useState<Record<string, boolean>>({});
 
@@ -40,6 +42,7 @@ export function AfterTheBreachWorld() {
     setNewspaperOpen(false);
     setPcBrowserOpen(false);
     setPhoneOpen(false);
+    setCalendarOpen(false);
     setScene("exterior");
   };
 
@@ -120,6 +123,7 @@ export function AfterTheBreachWorld() {
             onOpenNewspaper={() => setNewspaperOpen(true)}
             onOpenPcBrowser={() => setPcBrowserOpen(true)}
             onOpenPhone={() => setPhoneOpen(true)}
+            onOpenCalendar={() => setCalendarOpen(true)}
           />
         )}
       </AnimatePresence>
@@ -146,6 +150,13 @@ export function AfterTheBreachWorld() {
         soundEnabled={soundEnabled}
         onPhoneHandled={() => setPhoneHandled(true)}
         onClose={() => setPhoneOpen(false)}
+      />
+
+      {/* Interactive Sep–Oct 2023 Wall Calendar */}
+      <CalendarModal
+        open={calendarOpen}
+        soundEnabled={soundEnabled}
+        onClose={() => setCalendarOpen(false)}
       />
     </div>
   );

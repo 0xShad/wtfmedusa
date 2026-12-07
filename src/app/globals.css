@@ -93,12 +93,41 @@ body {
   }
 }
 
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scaleX(0.9);
+  }
+  30% {
+    opacity: 0.65;
+  }
+  70% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scaleX(1.18);
+  }
+}
+
 .animate-ken-burns {
   animation: ken-burns-drift 22s ease-in-out infinite;
 }
 
 .animate-pulse-dot {
   animation: pulse-dot 2.2s ease-in-out infinite;
+}
+
+.animate-steam-1 {
+  animation: steam-rise 2.8s ease-in-out infinite;
+}
+
+.animate-steam-2 {
+  animation: steam-rise 3.2s ease-in-out 0.9s infinite;
+}
+
+.animate-steam-3 {
+  animation: steam-rise 2.6s ease-in-out 1.7s infinite;
 }
 
 .film-grain {
