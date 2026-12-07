@@ -1,26 +1,83 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Core surfaces (Figma v1 tokens) */
+  --bg-primary: #080808;
+  --bg-secondary: #101010;
+  --bg-panel: #111111;
+  --bg-elevated: #141414;
+  --bg-surface-warm: #1c1919;
+  --bg-button-muted: #222222;
+  --bg-tint-dark: #131010;
+  --bg-tint-crimson: #211315;
+
+  /* Borders & dividers */
+  --border-subtle: #343331;
+  --border-muted: #62605c;
+
+  /* Typography colors */
+  --text-primary: #f1efe9;
+  --text-secondary: #a4a29e;
+
+  /* Accents & semantic evidence tokens */
+  --accent-red: #b3262d;
+  --accent-red-soft: #df575c;
+  --evidence-gold: #d5a34a;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-bg-panel: var(--bg-panel);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-surface-warm: var(--bg-surface-warm);
+  --color-bg-button-muted: var(--bg-button-muted);
+  --color-bg-tint-dark: var(--bg-tint-dark);
+  --color-bg-tint-crimson: var(--bg-tint-crimson);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-muted: var(--border-muted);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+
+  --color-accent-red: var(--accent-red);
+  --color-accent-red-soft: var(--accent-red-soft);
+  --color-evidence-gold: var(--evidence-gold);
+
+  --font-display: var(--font-bebas-neue);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-ibm-plex-mono);
+  --font-serif: var(--font-playfair-display);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-red-soft);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
