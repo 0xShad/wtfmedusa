@@ -25,25 +25,27 @@ export function Hero({
       aria-label="Opening title sequence"
       className="hero-section relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-bg-primary"
     >
-      {/* Background atmospheric photography with GSAP scrub zoom target */}
+      {/* Background atmospheric photography with Ken Burns ambient drift + GSAP scroll scrub */}
       <div className="hero-bg-media pointer-events-none absolute inset-0 overflow-hidden">
-        <Image
-          src="/images/hero-server-corridor.png"
-          alt="Atmospheric reconstruction of a dark institutional server corridor"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center will-change-transform"
-        />
+        <div className="animate-ken-burns relative size-full will-change-transform">
+          <Image
+            src="/images/hero-server-corridor.png"
+            alt="Atmospheric reconstruction of a dark institutional server corridor"
+            fill
+            priority
+            sizes="100vw"
+            className="hero-bg-img object-cover object-center will-change-transform"
+          />
+        </div>
       </div>
 
-      {/* Exact Figma dual cinematic shadow gradient */}
+      {/* Exact Figma dual cinematic shadow gradient + subtle crimson edge ambiance */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            "linear-gradient(180deg, rgba(8, 8, 8, 0.25) 0%, rgba(8, 8, 8, 0.08) 52%, rgb(8, 8, 8) 100%), linear-gradient(90deg, rgba(8, 8, 8, 0.72) 0%, rgba(8, 8, 8, 0.28) 48%, rgba(8, 8, 8, 0.06) 100%)",
+            "radial-gradient(circle at 18% 42%, rgba(179, 38, 45, 0.14) 0%, rgba(8, 8, 8, 0) 48%), linear-gradient(180deg, rgba(8, 8, 8, 0.28) 0%, rgba(8, 8, 8, 0.1) 52%, rgb(8, 8, 8) 100%), linear-gradient(90deg, rgba(8, 8, 8, 0.78) 0%, rgba(8, 8, 8, 0.32) 48%, rgba(8, 8, 8, 0.08) 100%)",
         }}
       />
 
@@ -84,32 +86,51 @@ export function Hero({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="font-mono text-[11px] tracking-[1.5px] text-text-primary"
+          className="flex items-center gap-2.5 font-mono text-[11px] tracking-[1.5px] text-text-primary"
         >
-          <span className="text-accent-red-soft">●</span> THE PHILHEALTH FILES /
-          2023
+          <span
+            aria-hidden="true"
+            className="animate-pulse-dot inline-block size-2 rounded-full bg-accent-red-soft"
+          />
+          <span>THE PHILHEALTH FILES / 2023</span>
         </motion.p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col gap-4"
-        >
-          <h1 className="font-display text-[76px] leading-[0.84] text-text-primary sm:text-[116px] md:text-[148px] lg:text-[172px]">
-            AFTER THE
-            <br />
-            BREACH
-          </h1>
-          <p className="font-display text-[26px] leading-[0.95] tracking-[4px] text-text-primary sm:text-[34px] md:text-[39px] md:tracking-[5px]">
+        <div className="hero-title-lockup flex flex-col gap-4 will-change-transform">
+          <div className="overflow-hidden">
+            <motion.h1
+              initial={{ opacity: 0, y: "100%" }}
+              animate={{ opacity: 1, y: "0%" }}
+              transition={{
+                duration: 0.85,
+                delay: 0.08,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="font-display text-[76px] leading-[0.84] text-text-primary sm:text-[116px] md:text-[148px] lg:text-[172px]"
+            >
+              AFTER THE
+              <br />
+              BREACH
+            </motion.h1>
+          </div>
+
+          <motion.p
+            initial={{ opacity: 0, letterSpacing: "10px" }}
+            animate={{ opacity: 1, letterSpacing: "5px" }}
+            transition={{
+              duration: 0.9,
+              delay: 0.25,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className="font-display text-[26px] leading-[0.95] text-text-primary sm:text-[34px] md:text-[39px]"
+          >
             THE MEDUSA INCIDENT
-          </p>
-        </motion.div>
+          </motion.p>
+        </div>
 
         <motion.p
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.75, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-[510px] text-base leading-[1.55] text-text-primary sm:text-[18px]"
         >
           A nation&apos;s health records. A ransom demand.
@@ -119,17 +140,24 @@ export function Hero({
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.75, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="flex flex-col items-start gap-5 pt-2 sm:flex-row sm:items-center sm:gap-7"
         >
-          <button
+          <motion.button
             type="button"
+            whileHover={{ x: 3 }}
+            whileTap={{ scale: 0.985 }}
             onClick={() => onSelectChapter("chapter-01")}
-            className="flex w-full cursor-pointer items-center justify-between bg-accent-red px-6 py-[18px] font-mono text-[11px] tracking-[1.4px] text-text-primary transition-colors hover:bg-[#991f25] sm:w-[273px]"
+            className="group flex w-full cursor-pointer items-center justify-between bg-accent-red px-6 py-[18px] font-mono text-[11px] tracking-[1.4px] text-text-primary transition-colors hover:bg-[#991f25] sm:w-[273px]"
           >
             <span>BEGIN INVESTIGATION</span>
-            <span aria-hidden="true">→</span>
-          </button>
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:translate-x-1"
+            >
+              →
+            </span>
+          </motion.button>
           <p className="font-mono text-[11px] tracking-[1.5px] text-text-secondary">
             8 CHAPTERS / SCROLL TO EXPLORE
           </p>
@@ -137,7 +165,7 @@ export function Hero({
       </div>
 
       {/* Bottom 8-chapter progress bar */}
-      <div className="relative z-10 border-t border-border-subtle bg-bg-primary/40 backdrop-blur-[2px]">
+      <div className="relative z-10 border-t border-border-subtle bg-bg-primary/50 backdrop-blur-[3px]">
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-6 pt-5 pb-7 md:flex-row md:items-center md:justify-between md:px-16">
           <p className="font-mono text-[11px] tracking-[1.5px] text-text-primary">
             {activeChapter.number} / 08 &nbsp;&nbsp;
@@ -160,7 +188,7 @@ export function Hero({
                   className="group flex h-6 w-8 cursor-pointer items-center sm:w-12"
                 >
                   <span
-                    className={`block h-[2px] w-full transition-colors ${
+                    className={`block h-[2px] w-full transition-all duration-300 ${
                       isActive
                         ? "bg-accent-red"
                         : "bg-border-muted group-hover:bg-text-primary"

@@ -8,6 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check } from "lucide-react";
 
+import { DOCUMENTARY_CHAPTERS } from "@/content/chapters";
 import { OFFICIAL_SOURCES } from "@/content/sources";
 import { TIMELINE_EVENTS } from "@/content/timeline";
 import { RISK_CATEGORIES, type RiskCategoryId } from "@/content/risks";
@@ -19,6 +20,12 @@ import { RiskExplorerModal } from "@/components/interactive/RiskExplorerModal";
 import { SafetyChallengeModal } from "@/components/interactive/SafetyChallengeModal";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const OPENING_LINES = [
+  ["WHAT", "HAPPENS", "WHEN"],
+  ["THE", "INFORMATION", "THAT", "PROTECTS", "US"],
+  ["BECOMES", "WHAT", "EXPOSES", "US?"],
+];
 
 const RANSOMWARE_STAGES = [
   {
@@ -43,14 +50,17 @@ const RANSOMWARE_STAGES = [
 
 const HUMAN_IMPACT_RISKS = [
   {
+    number: "01",
     title: "THE BELIEVABLE SCAM",
     description: "A message that knows your name can feel official.",
   },
   {
+    number: "02",
     title: "THE BORROWED IDENTITY",
     description: "Personal details may be reused to impersonate you.",
   },
   {
+    number: "03",
     title: "THE LASTING UNCERTAINTY",
     description: "Not knowing where your information will appear next.",
   },
@@ -107,9 +117,13 @@ const SAFETY_HABITS = [
 
 export function DocumentaryExperience() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const timelinePinRef = useRef<HTMLElement>(null);
+  const timelineTrackRef = useRef<HTMLDivElement>(null);
 
   const [activeChapterIndex, setActiveChapterIndex] = useState(0);
   const [showFloatingNav, setShowFloatingNav] = useState(false);
+  const [activeTimelineSlide, setActiveTimelineSlide] = useState(0);
+  const [activeImpactBeat, setActiveImpactBeat] = useState(0);
 
   const [chaptersOpen, setChaptersOpen] = useState(false);
   const [activeTimelineModal, setActiveTimelineModal] = useState<number | null>(
@@ -142,7 +156,7 @@ export function DocumentaryExperience() {
 
     const mm = gsap.matchMedia();
 
-    // Always track active chapter & floating nav regardless of reduced motion
+    // Always track active chapter & floating nav
     const trackingCtx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: ".hero-section",
@@ -162,14 +176,25 @@ export function DocumentaryExperience() {
           onEnterBack: () => setActiveChapterIndex(idx),
         });
       });
+
+      // Track Human Impact beat spotlight
+      gsap.utils.toArray<HTMLElement>(".impact-beat").forEach((beat, idx) => {
+        ScrollTrigger.create({
+          trigger: beat,
+          start: "top 60%",
+          end: "bottom 45%",
+          onEnter: () => setActiveImpactBeat(idx),
+          onEnterBack: () => setActiveImpactBeat(idx),
+        });
+      });
     }, root);
 
-    // Rich Apple/Netflix GSAP ScrollTrigger choreography for motion-enabled users
+    // Full Apple/Netflix GSAP ScrollTrigger choreography (respects reduced motion)
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      // Hero scrubbed cinematic zoom & content lift
-      gsap.to(".hero-bg-media img", {
-        scale: 1.12,
-        y: 72,
+      // 1. Hero scrubbed zoom, depth split, and fade
+      gsap.to(".hero-bg-img", {
+        scale: 1.18,
+        y: 90,
         ease: "none",
         scrollTrigger: {
           trigger: ".hero-section",
@@ -179,9 +204,10 @@ export function DocumentaryExperience() {
         },
       });
 
-      gsap.to(".hero-content", {
-        y: -42,
-        opacity: 0.2,
+      gsap.to(".hero-title-lockup", {
+        y: -64,
+        scale: 0.96,
+        opacity: 0.12,
         ease: "none",
         scrollTrigger: {
           trigger: ".hero-section",
@@ -191,47 +217,85 @@ export function DocumentaryExperience() {
         },
       });
 
-      // Editorial section heading & copy reveals
-      gsap.utils.toArray<HTMLElement>(".reveal-up").forEach((el) => {
-        gsap.from(el, {
-          y: 34,
-          opacity: 0,
-          duration: 0.8,
-          ease: "power3.out",
+      // 2. Chapter 01 — Apple-style scrubbed word-by-word illumination
+      const scrubWords = gsap.utils.toArray<HTMLElement>(".scrub-word");
+      if (scrubWords.length) {
+        gsap.fromTo(
+          scrubWords,
+          { opacity: 0.16, y: 12 },
+          {
+            opacity: 1,
+            y: 0,
+            stagger: 0.08,
+            ease: "none",
+            scrollTrigger: {
+              trigger: "#chapter-01",
+              start: "top 75%",
+              end: "center 42%",
+              scrub: 0.6,
+            },
+          },
+        );
+      }
+
+      // 3. Chapter 02 — Cinema frame aperture reveal + scrubbed parallax
+      gsap.fromTo(
+        ".bg-photo-frame",
+        { clipPath: "inset(10% 4% 10% 4%)" },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          ease: "none",
           scrollTrigger: {
-            trigger: el,
+            trigger: ".bg-photo-frame",
             start: "top 85%",
-            once: true,
+            end: "center 50%",
+            scrub: 0.6,
           },
-        });
-      });
+        },
+      );
 
-      // Staggered card / pillar / timeline row reveals
-      gsap.utils.toArray<HTMLElement>(".stagger-group").forEach((group) => {
-        const items = group.querySelectorAll(".stagger-item");
-        if (!items.length) return;
-        gsap.from(items, {
-          y: 28,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.11,
-          ease: "power3.out",
+      // 4. Chapter 04 — Scrubbed crimson attack progression bar + stage highlights
+      gsap.fromTo(
+        ".attack-progress-fill",
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: "none",
           scrollTrigger: {
-            trigger: group,
-            start: "top 82%",
-            once: true,
+            trigger: ".attack-stages-wrap",
+            start: "top 78%",
+            end: "bottom 55%",
+            scrub: 0.6,
           },
-        });
+        },
+      );
+
+      gsap.utils.toArray<HTMLElement>(".attack-stage-card").forEach((card) => {
+        gsap.fromTo(
+          card,
+          { opacity: 0.25, y: 36 },
+          {
+            opacity: 1,
+            y: 0,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: card,
+              start: "top 85%",
+              end: "top 58%",
+              scrub: 0.5,
+            },
+          },
+        );
       });
 
-      // Scrubbed documentary photo parallax
+      // 5. General scrubbed documentary photography parallax
       gsap.utils.toArray<HTMLElement>(".parallax-photo").forEach((img) => {
         gsap.fromTo(
           img,
-          { scale: 1.09, yPercent: -5 },
+          { scale: 1.12, yPercent: -6 },
           {
             scale: 1.02,
-            yPercent: 5,
+            yPercent: 6,
             ease: "none",
             scrollTrigger: {
               trigger: img.parentElement ?? img,
@@ -242,7 +306,93 @@ export function DocumentaryExperience() {
           },
         );
       });
+
+      // 6. Editorial reveals & staggers
+      gsap.utils.toArray<HTMLElement>(".reveal-up").forEach((el) => {
+        gsap.from(el, {
+          y: 36,
+          opacity: 0,
+          duration: 0.85,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 86%",
+            once: true,
+          },
+        });
+      });
+
+      gsap.utils.toArray<HTMLElement>(".stagger-group").forEach((group) => {
+        const items = group.querySelectorAll(".stagger-item");
+        if (!items.length) return;
+        gsap.from(items, {
+          y: 30,
+          opacity: 0,
+          duration: 0.72,
+          stagger: 0.11,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: group,
+            start: "top 84%",
+            once: true,
+          },
+        });
+      });
     });
+
+    // Desktop-only: Pinned Horizontal Timeline Slideshow (Netflix/Apple filmstrip)
+    mm.add(
+      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const pinSection = timelinePinRef.current;
+        const track = timelineTrackRef.current;
+        if (!pinSection || !track) return;
+
+        const getScrollDistance = () =>
+          Math.max(0, track.scrollWidth - window.innerWidth + 160);
+
+        const horizontalTween = gsap.to(track, {
+          x: () => -getScrollDistance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: pinSection,
+            start: "top top",
+            end: () => `+=${Math.max(1200, getScrollDistance() * 1.15)}`,
+            pin: true,
+            scrub: 0.9,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const slideIdx = Math.min(
+                TIMELINE_EVENTS.length - 1,
+                Math.floor(self.progress * TIMELINE_EVENTS.length),
+              );
+              setActiveTimelineSlide(slideIdx);
+            },
+          },
+        });
+
+        gsap.fromTo(
+          ".timeline-progress-fill",
+          { scaleX: 0.08 },
+          {
+            scaleX: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: pinSection,
+              start: "top top",
+              end: () => `+=${Math.max(1200, getScrollDistance() * 1.15)}`,
+              scrub: 0.5,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+
+        return () => {
+          horizontalTween.kill();
+        };
+      },
+    );
 
     return () => {
       mm.revert();
@@ -255,11 +405,55 @@ export function DocumentaryExperience() {
 
   return (
     <div ref={containerRef} className="relative min-h-screen bg-bg-primary">
+      {/* Subtle cinematic film-grain texture */}
+      <div
+        aria-hidden="true"
+        className="film-grain pointer-events-none fixed inset-0 z-20 opacity-45"
+      />
+
       <ScrollProgress
         activeChapterIndex={activeChapterIndex}
         showFloatingNav={showFloatingNav}
         onOpenChapters={() => setChaptersOpen(true)}
       />
+
+      {/* Right-edge floating chapter scrubber rail (desktop) */}
+      <aside
+        aria-label="Chapter progress scrubber"
+        className={`fixed top-1/2 right-5 z-30 hidden -translate-y-1/2 flex-col items-end gap-3 transition-opacity duration-300 xl:flex ${
+          showFloatingNav ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
+        {DOCUMENTARY_CHAPTERS.map((chapter, index) => {
+          const isActive = index === activeChapterIndex;
+          return (
+            <button
+              key={chapter.slug}
+              type="button"
+              onClick={() => scrollToSection(chapter.slug)}
+              aria-label={`Jump to chapter ${chapter.number}: ${chapter.title}`}
+              className="group flex cursor-pointer items-center gap-2.5"
+            >
+              <span
+                className={`font-mono text-[10px] tracking-[1.3px] transition-all duration-200 ${
+                  isActive
+                    ? "translate-x-0 text-accent-red-soft opacity-100"
+                    : "translate-x-2 text-text-secondary opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
+                }`}
+              >
+                {chapter.number}
+              </span>
+              <span
+                className={`block h-[2px] transition-all duration-300 ${
+                  isActive
+                    ? "w-7 bg-accent-red"
+                    : "w-3 bg-border-muted group-hover:w-5 group-hover:bg-text-primary"
+                }`}
+              />
+            </button>
+          );
+        })}
+      </aside>
 
       <Hero
         activeChapterIndex={activeChapterIndex}
@@ -268,13 +462,13 @@ export function DocumentaryExperience() {
       />
 
       <main>
-        {/* 01 — OPENING */}
+        {/* 01 — OPENING (Apple-style scrubbed word-by-word reveal) */}
         <section
           id="chapter-01"
           data-chapter-index={0}
-          className="scroll-mt-16 bg-bg-primary px-6 py-20 sm:px-12 lg:px-[100px] lg:py-[110px]"
+          className="scroll-mt-16 bg-bg-primary px-6 py-24 sm:px-12 lg:px-[100px] lg:py-[140px]"
         >
-          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-9">
+          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-10">
             <button
               type="button"
               onClick={() => setChaptersOpen(true)}
@@ -283,24 +477,37 @@ export function DocumentaryExperience() {
               01 / OPENING
             </button>
 
-            <h2 className="reveal-up font-display text-[48px] leading-none text-text-primary sm:text-[64px] lg:text-[78px]">
-              WHAT HAPPENS WHEN
-              <br />
-              THE INFORMATION THAT PROTECTS US
-              <br />
-              BECOMES WHAT EXPOSES US?
+            <h2 className="font-display text-[48px] leading-[0.95] text-text-primary sm:text-[66px] lg:text-[84px]">
+              {OPENING_LINES.map((line, lineIdx) => (
+                <span key={lineIdx} className="block">
+                  {line.map((word, wordIdx) => {
+                    const isAccent =
+                      lineIdx === 2 && (word === "EXPOSES" || word === "US?");
+                    return (
+                      <span
+                        key={`${lineIdx}-${wordIdx}`}
+                        className={`scrub-word mr-[0.22em] inline-block will-change-transform ${
+                          isAccent ? "text-accent-red-soft" : "text-text-primary"
+                        }`}
+                      >
+                        {word}
+                      </span>
+                    );
+                  })}
+                </span>
+              ))}
             </h2>
 
-            <div className="reveal-up flex flex-col gap-8 pt-2 lg:flex-row lg:gap-[100px]">
+            <div className="reveal-up flex flex-col gap-8 border-t border-border-subtle/70 pt-8 lg:flex-row lg:gap-[100px]">
               <div className="flex shrink-0 flex-col gap-1 lg:w-[300px]">
-                <p className="font-mono text-[11px] tracking-[1.4px] text-text-secondary">
+                <p className="font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
                   22 SEPTEMBER 2023
                 </p>
                 <p className="text-2xl text-text-primary">The breach begins.</p>
               </div>
 
               <div className="flex flex-1 flex-col gap-6 text-text-secondary">
-                <p className="text-base leading-[1.55] sm:text-[18px]">
+                <p className="text-base leading-[1.6] sm:text-[18px]">
                   In September 2023, a ransomware attack disrupted the
                   Philippine Health Insurance Corporation. What followed was
                   more than a system outage. It was a crisis of privacy, public
@@ -318,9 +525,9 @@ export function DocumentaryExperience() {
         <section
           id="chapter-02"
           data-chapter-index={1}
-          className="scroll-mt-16 bg-bg-secondary px-6 py-20 sm:px-12 lg:p-[100px]"
+          className="scroll-mt-16 bg-bg-secondary px-6 py-24 sm:px-12 lg:p-[100px]"
         >
-          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-9">
+          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-10">
             <button
               type="button"
               onClick={() => setChaptersOpen(true)}
@@ -341,8 +548,8 @@ export function DocumentaryExperience() {
             </div>
 
             <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-              <div className="reveal-up flex flex-col gap-3.5 lg:col-span-6">
-                <div className="relative aspect-[620/410] w-full overflow-hidden bg-bg-panel">
+              <div className="flex flex-col gap-3.5 lg:col-span-6">
+                <div className="bg-photo-frame relative aspect-[620/410] w-full overflow-hidden bg-bg-panel">
                   <Image
                     src="/images/institutional-exterior.png"
                     alt="Illustrative reconstruction of an institutional building exterior"
@@ -388,95 +595,125 @@ export function DocumentaryExperience() {
           </div>
         </section>
 
-        {/* 03 — TIMELINE */}
+        {/* 03 — TIMELINE (Pinned Horizontal Filmstrip Slideshow on Desktop) */}
         <section
+          ref={timelinePinRef}
           id="chapter-03"
           data-chapter-index={2}
-          className="scroll-mt-16 bg-bg-primary px-6 py-20 sm:px-12 lg:p-[100px]"
+          className="scroll-mt-16 overflow-hidden bg-bg-primary px-6 py-20 sm:px-12 lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:px-[100px] lg:py-16"
         >
-          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-9">
-            <button
-              type="button"
-              onClick={() => setChaptersOpen(true)}
-              className="w-fit cursor-pointer font-mono text-[11px] tracking-[1.4px] text-accent-red-soft transition-opacity hover:opacity-80"
-            >
-              03 / TIMELINE
-            </button>
-
-            <div className="reveal-up flex flex-col gap-6 lg:flex-row lg:items-end lg:gap-[100px]">
-              <h2 className="font-display text-[56px] leading-none text-text-primary sm:text-[72px] lg:w-[650px] lg:shrink-0 lg:text-[84px]">
-                A BREACH,
-                <br />
-                DAY BY DAY.
-              </h2>
-              <div className="flex flex-1 flex-col gap-5 text-text-secondary">
-                <p className="text-base leading-[1.55] sm:text-[18px]">
-                  From the first disruption to the confirmation of exposed
-                  information. Follow the public record.
-                </p>
-                <p className="font-mono text-[11px] tracking-[1.4px]">
-                  SELECT AN EVENT TO OPEN THE EVIDENCE +
-                </p>
+          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-8">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <button
+                type="button"
+                onClick={() => setChaptersOpen(true)}
+                className="cursor-pointer font-mono text-[11px] tracking-[1.4px] text-accent-red-soft transition-opacity hover:opacity-80"
+              >
+                03 / TIMELINE
+              </button>
+              <div className="flex items-center gap-4 font-mono text-[11px] tracking-[1.4px] text-text-secondary">
+                <span className="hidden lg:inline">
+                  SCROLL TO ADVANCE DOSSIER ·{" "}
+                  <span className="text-text-primary">
+                    0{activeTimelineSlide + 1} / 0{TIMELINE_EVENTS.length}
+                  </span>
+                </span>
+                <span className="lg:hidden">SELECT AN EVENT TO INSPECT +</span>
               </div>
             </div>
 
-            <div className="stagger-group flex flex-col">
-              {TIMELINE_EVENTS.map((event, index) => {
-                const isFirst = index === 0;
-                return (
-                  <div
-                    key={event.id}
-                    className="stagger-item group flex flex-col gap-5 border-t border-border-subtle py-7 transition-colors hover:bg-bg-secondary/50 md:flex-row md:items-start md:gap-12"
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+              <h2 className="font-display text-[52px] leading-none text-text-primary sm:text-[68px] lg:text-[78px]">
+                A BREACH, DAY BY DAY.
+              </h2>
+              <p className="max-w-md text-sm leading-[1.55] text-text-secondary sm:text-base">
+                From the first disruption to the confirmation of exposed
+                information. Follow the public record.
+              </p>
+            </div>
+
+            {/* Scrubbed timeline progress rail */}
+            <div className="relative h-[2px] w-full bg-border-subtle">
+              <div className="timeline-progress-fill h-full w-full origin-left bg-accent-red" />
+            </div>
+          </div>
+
+          {/* Horizontal track on lg+, clean vertical stack on mobile */}
+          <div
+            ref={timelineTrackRef}
+            className="mx-auto mt-10 flex w-full max-w-[1240px] flex-col gap-6 will-change-transform lg:mx-0 lg:max-w-none lg:flex-row lg:gap-8 lg:pl-[max(0px,calc((100vw-1440px)/2))]"
+          >
+            {TIMELINE_EVENTS.map((event, index) => {
+              const isHighlighted = index === activeTimelineSlide;
+              return (
+                <article
+                  key={event.id}
+                  className={`group relative flex flex-col justify-between gap-6 border p-7 transition-colors duration-300 sm:p-9 lg:w-[540px] lg:shrink-0 ${
+                    isHighlighted
+                      ? "border-accent-red/70 bg-bg-panel"
+                      : "border-border-subtle bg-bg-secondary/80 hover:border-border-muted"
+                  }`}
+                >
+                  {/* Subtle giant watermark date */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-4 right-6 font-display text-[96px] leading-none text-text-primary/[0.035] select-none"
                   >
-                    <div className="flex shrink-0 flex-col md:w-[230px]">
-                      <p
-                        className={`font-display text-[42px] leading-none sm:text-[48px] ${
-                          isFirst
-                            ? "text-text-primary"
-                            : "text-text-secondary group-hover:text-text-primary"
-                        } transition-colors`}
-                      >
+                    0{index + 1}
+                  </span>
+
+                  <div className="relative z-10 flex flex-col gap-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
+                        EVIDENCE / {event.indexLabel}
+                      </span>
+                      <span className="border border-evidence-gold/40 px-2 py-0.5 font-mono text-[10px] tracking-[1.2px] text-evidence-gold">
+                        CONFIRMED
+                      </span>
+                    </div>
+
+                    <div className="flex items-baseline gap-3">
+                      <p className="font-display text-[56px] leading-none text-text-primary">
                         {event.shortDate}
                       </p>
-                      <p className="font-mono text-[11px] tracking-[1.4px] text-text-secondary">
+                      <p className="font-mono text-[12px] tracking-[1.4px] text-text-secondary">
                         {event.year}
                       </p>
                     </div>
 
-                    <div className="flex flex-1 flex-col gap-3">
-                      <div className="flex flex-wrap items-center gap-3">
-                        <h3 className="font-display text-[29px] leading-none text-text-primary">
-                          {event.title}
-                        </h3>
-                        <span className="border border-evidence-gold/40 px-2 py-0.5 font-mono text-[10px] tracking-[1.2px] text-evidence-gold">
-                          CONFIRMED
-                        </span>
-                      </div>
-                      <p className="text-base leading-[1.55] text-text-secondary sm:text-[17px]">
-                        {event.summary}
-                      </p>
-                      <p className="font-mono text-[11px] tracking-[1.4px] text-text-secondary">
-                        {event.sourceBadge}
-                      </p>
-                    </div>
+                    <h3 className="font-display text-[32px] leading-none text-text-primary">
+                      {event.title}
+                    </h3>
+
+                    <p className="text-base leading-[1.6] text-text-secondary">
+                      {event.summary}
+                    </p>
+                  </div>
+
+                  <div className="relative z-10 flex flex-col gap-4 border-t border-border-subtle pt-5">
+                    <p className="font-mono text-[11px] tracking-[1.3px] text-text-secondary">
+                      {event.sourceBadge}
+                    </p>
 
                     <button
                       type="button"
                       onClick={() => setActiveTimelineModal(index)}
-                      aria-label={`Open evidence for ${event.fullDate}: ${event.title}`}
-                      className={`flex size-12 shrink-0 cursor-pointer items-center justify-center text-2xl text-text-primary transition-colors ${
-                        isFirst
+                      className={`flex w-full cursor-pointer items-center justify-between px-5 py-4 font-mono text-[11px] tracking-[1.3px] text-text-primary transition-colors ${
+                        isHighlighted
                           ? "bg-accent-red hover:bg-[#991f25]"
                           : "bg-bg-elevated hover:bg-accent-red"
                       }`}
                     >
-                      +
+                      <span>OPEN EVIDENCE DOSSIER</span>
+                      <span aria-hidden="true">+</span>
                     </button>
                   </div>
-                );
-              })}
-            </div>
+                </article>
+              );
+            })}
+          </div>
 
+          <div className="mx-auto mt-8 w-full max-w-[1240px]">
             <p className="font-mono text-[11px] tracking-[1.4px] text-text-secondary">
               SOURCE NOTE / DATES FOLLOW OFFICIAL STATEMENTS. EARLY ASSURANCES
               ARE NOT FINAL FINDINGS.
@@ -484,13 +721,13 @@ export function DocumentaryExperience() {
           </div>
         </section>
 
-        {/* 04 — THE ATTACK */}
+        {/* 04 — THE ATTACK (Scrubbed 3-stage progression) */}
         <section
           id="chapter-04"
           data-chapter-index={3}
-          className="scroll-mt-16 bg-bg-panel px-6 py-20 sm:px-12 lg:p-[100px]"
+          className="scroll-mt-16 bg-bg-panel px-6 py-24 sm:px-12 lg:p-[100px]"
         >
-          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-9">
+          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-10">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <button
                 type="button"
@@ -533,26 +770,36 @@ export function DocumentaryExperience() {
               </div>
             </div>
 
-            <div className="stagger-group grid grid-cols-1 gap-8 md:grid-cols-3">
-              {RANSOMWARE_STAGES.map((stage) => (
-                <div
-                  key={stage.number}
-                  className="stagger-item flex flex-col gap-5 border-t border-border-subtle pt-7"
-                >
-                  <p className="font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
-                    {stage.number}
-                  </p>
-                  <h4 className="font-display text-[34px] leading-none text-text-primary">
-                    {stage.title}
-                  </h4>
-                  <p className="text-base leading-[1.55] text-text-secondary sm:text-[17px]">
-                    {stage.description}
-                  </p>
-                </div>
-              ))}
+            {/* Scrubbed 3-stage ransomware timeline */}
+            <div className="attack-stages-wrap flex flex-col gap-6">
+              <div className="relative h-[2px] w-full bg-border-subtle">
+                <div className="attack-progress-fill h-full w-full origin-left bg-accent-red" />
+              </div>
+
+              <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+                {RANSOMWARE_STAGES.map((stage) => (
+                  <div
+                    key={stage.number}
+                    className="attack-stage-card flex flex-col gap-5 border border-border-subtle/70 bg-bg-secondary/60 p-7"
+                  >
+                    <div className="flex items-center justify-between">
+                      <p className="font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
+                        STAGE {stage.number}
+                      </p>
+                      <span className="size-2 rounded-full bg-accent-red" />
+                    </div>
+                    <h4 className="font-display text-[36px] leading-none text-text-primary">
+                      {stage.title}
+                    </h4>
+                    <p className="text-base leading-[1.55] text-text-secondary sm:text-[17px]">
+                      {stage.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="reveal-up flex flex-col gap-3 bg-bg-tint-crimson px-7 py-6 sm:flex-row sm:items-start sm:gap-10">
+            <div className="reveal-up flex flex-col gap-3 border-l-2 border-accent-red bg-bg-tint-crimson px-7 py-6 sm:flex-row sm:items-start sm:gap-10">
               <p className="shrink-0 font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
                 THE DOUBLE THREAT
               </p>
@@ -568,9 +815,9 @@ export function DocumentaryExperience() {
         <section
           id="chapter-05"
           data-chapter-index={4}
-          className="scroll-mt-16 bg-bg-primary px-6 py-20 sm:px-12 lg:p-[100px]"
+          className="scroll-mt-16 bg-bg-primary px-6 py-24 sm:px-12 lg:p-[100px]"
         >
-          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-9">
+          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-10">
             <button
               type="button"
               onClick={() => setChaptersOpen(true)}
@@ -592,7 +839,6 @@ export function DocumentaryExperience() {
             </div>
 
             <div className="reveal-up flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-12">
-              {/* Category selector list */}
               <div className="flex w-full shrink-0 flex-col lg:w-[340px]">
                 <p className="pb-3 font-mono text-[11px] tracking-[1.4px] text-text-secondary">
                   SELECT A CATEGORY
@@ -600,9 +846,10 @@ export function DocumentaryExperience() {
                 {RISK_CATEGORIES.map((category) => {
                   const isActive = category.id === selectedRisk;
                   return (
-                    <button
+                    <motion.button
                       key={category.id}
                       type="button"
+                      whileHover={{ x: 4 }}
                       onClick={() => setSelectedRisk(category.id)}
                       className={`flex w-full cursor-pointer items-center gap-4 border-t border-border-subtle px-5 py-7 text-left transition-colors ${
                         isActive
@@ -623,13 +870,12 @@ export function DocumentaryExperience() {
                       <span aria-hidden="true" className="text-lg">
                         ↗
                       </span>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
 
-              {/* Active risk detail card */}
-              <div className="flex flex-1 flex-col gap-6 bg-bg-elevated px-7 py-8 sm:px-10 sm:py-9">
+              <div className="flex flex-1 flex-col gap-6 border border-border-subtle/70 bg-bg-elevated px-7 py-8 sm:px-10 sm:py-9">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tracking-[1.4px]">
                   <span className="text-accent-red-soft">
                     RISK FILE / {currentRisk.number}
@@ -642,10 +888,10 @@ export function DocumentaryExperience() {
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentRisk.id}
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                     className="flex flex-col gap-6"
                   >
                     <h3 className="font-display text-[44px] leading-none text-text-primary sm:text-[58px]">
@@ -698,13 +944,13 @@ export function DocumentaryExperience() {
           </div>
         </section>
 
-        {/* 06 — HUMAN IMPACT */}
+        {/* 06 — HUMAN IMPACT (Beat-by-beat scroll spotlight + sticky portrait) */}
         <section
           id="chapter-06"
           data-chapter-index={5}
-          className="scroll-mt-16 bg-bg-secondary px-6 py-20 sm:px-12 lg:p-[100px]"
+          className="scroll-mt-16 bg-bg-secondary px-6 py-24 sm:px-12 lg:p-[100px]"
         >
-          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-9">
+          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-10">
             <button
               type="button"
               onClick={() => setChaptersOpen(true)}
@@ -714,7 +960,7 @@ export function DocumentaryExperience() {
             </button>
 
             <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-20">
-              <div className="flex flex-col gap-6 lg:col-span-6">
+              <div className="flex flex-col gap-7 lg:col-span-6">
                 <h2 className="reveal-up font-display text-[54px] leading-none text-text-primary sm:text-[68px] lg:text-[76px]">
                   BEHIND EVERY
                   <br />
@@ -730,24 +976,34 @@ export function DocumentaryExperience() {
                   These are potential harms, not accounts of identified victims.
                 </p>
 
-                <div className="stagger-group flex flex-col gap-5 pt-2">
-                  {HUMAN_IMPACT_RISKS.map((risk) => (
-                    <div
-                      key={risk.title}
-                      className="stagger-item flex flex-col gap-2 border-t border-border-subtle pt-5"
-                    >
-                      <h3 className="font-display text-[25px] leading-none text-text-primary">
-                        {risk.title}
-                      </h3>
-                      <p className="text-base leading-[1.55] text-text-secondary">
-                        {risk.description}
-                      </p>
-                    </div>
-                  ))}
+                <div className="flex flex-col gap-5 pt-4">
+                  {HUMAN_IMPACT_RISKS.map((risk, idx) => {
+                    const isFocused = idx === activeImpactBeat;
+                    return (
+                      <div
+                        key={risk.title}
+                        className={`impact-beat flex flex-col gap-2.5 border-l-2 py-5 pl-6 transition-all duration-300 ${
+                          isFocused
+                            ? "border-accent-red bg-bg-panel/90 opacity-100"
+                            : "border-border-subtle bg-transparent opacity-55 hover:opacity-90"
+                        }`}
+                      >
+                        <p className="font-mono text-[10px] tracking-[1.4px] text-accent-red-soft">
+                          HYPOTHETICAL RISK / {risk.number}
+                        </p>
+                        <h3 className="font-display text-[28px] leading-none text-text-primary">
+                          {risk.title}
+                        </h3>
+                        <p className="text-base leading-[1.55] text-text-secondary">
+                          {risk.description}
+                        </p>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="reveal-up flex flex-col gap-3.5 lg:sticky lg:top-24 lg:col-span-6">
+              <div className="flex flex-col gap-3.5 lg:sticky lg:top-24 lg:col-span-6">
                 <div className="relative aspect-[570/650] w-full overflow-hidden bg-bg-panel">
                   <Image
                     src="/images/anonymous-commuter.png"
@@ -755,6 +1011,10 @@ export function DocumentaryExperience() {
                     fill
                     sizes="(max-width: 1024px) 100vw, 570px"
                     className="parallax-photo object-cover"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg-secondary/70 via-transparent to-transparent"
                   />
                 </div>
                 <p className="font-mono text-[11px] tracking-[1.4px] text-text-secondary">
@@ -769,9 +1029,9 @@ export function DocumentaryExperience() {
         <section
           id="chapter-07"
           data-chapter-index={6}
-          className="scroll-mt-16 bg-bg-primary px-6 py-20 sm:px-12 lg:p-[100px]"
+          className="scroll-mt-16 bg-bg-primary px-6 py-24 sm:px-12 lg:p-[100px]"
         >
-          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-9">
+          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-10">
             <button
               type="button"
               onClick={() => setChaptersOpen(true)}
@@ -803,7 +1063,7 @@ export function DocumentaryExperience() {
               {ACCOUNTABILITY_PILLARS.map((pillar) => (
                 <div
                   key={pillar.number}
-                  className="stagger-item flex flex-col gap-5 border-t border-border-subtle pt-6"
+                  className="stagger-item group flex flex-col gap-5 border-t border-border-subtle pt-6 transition-colors hover:border-accent-red"
                 >
                   <p className="font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
                     {pillar.number}
@@ -829,9 +1089,9 @@ export function DocumentaryExperience() {
         <section
           id="chapter-08"
           data-chapter-index={7}
-          className="scroll-mt-16 bg-bg-tint-dark px-6 py-20 sm:px-12 lg:p-[100px]"
+          className="scroll-mt-16 bg-bg-tint-dark px-6 py-24 sm:px-12 lg:p-[100px]"
         >
-          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-9">
+          <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-10">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <button
                 type="button"
@@ -863,7 +1123,9 @@ export function DocumentaryExperience() {
                 return (
                   <div
                     key={habit.id}
-                    className="stagger-item flex flex-col justify-between gap-6 border-t border-border-subtle pt-6"
+                    className={`stagger-item flex flex-col justify-between gap-6 border-t pt-6 transition-colors ${
+                      isChecked ? "border-accent-red" : "border-border-subtle"
+                    }`}
                   >
                     <div className="flex flex-col gap-5">
                       <p className="font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
@@ -907,7 +1169,7 @@ export function DocumentaryExperience() {
             </div>
 
             {/* 3-Question Challenge CTA */}
-            <div className="reveal-up flex flex-col gap-6 bg-bg-surface-warm px-7 py-8 lg:flex-row lg:items-center lg:gap-20 lg:px-9">
+            <div className="reveal-up flex flex-col gap-6 border border-border-subtle/70 bg-bg-surface-warm px-7 py-8 lg:flex-row lg:items-center lg:gap-20 lg:px-9">
               <div className="flex flex-1 flex-col gap-2.5">
                 <p className="font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
                   PUT YOUR INSTINCTS TO THE TEST
@@ -921,14 +1183,16 @@ export function DocumentaryExperience() {
                 </p>
               </div>
 
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ x: 3 }}
+                whileTap={{ scale: 0.985 }}
                 onClick={() => setChallengeOpen(true)}
                 className="flex w-full shrink-0 cursor-pointer items-center justify-between bg-accent-red px-6 py-5 font-mono text-[12px] tracking-[1.3px] text-text-primary transition-colors hover:bg-[#991f25] lg:w-[360px]"
               >
                 <span>TAKE THE 3-QUESTION CHALLENGE</span>
                 <span aria-hidden="true">→</span>
-              </button>
+              </motion.button>
             </div>
 
             {/* Closing advocacy statement */}
