@@ -17,9 +17,12 @@ import {
   ArrowLeft,
   ArrowRight,
   RefreshCw,
+  PlayCircle,
+  Play,
 } from "lucide-react";
 import { OFFICIAL_SOURCES } from "@/content/sources";
 import { CHALLENGE_QUESTIONS, type ChallengeOption } from "@/content/challenge";
+import { WATCHTUBE_VIDEOS } from "@/content/videos";
 import { playUiSound } from "@/lib/sound";
 
 type PcBrowserModalProps = {
@@ -30,7 +33,7 @@ type PcBrowserModalProps = {
   onClose: () => void;
 };
 
-type BrowserTabId = "tips" | "scam" | "medusa" | "links";
+type BrowserTabId = "tips" | "videos" | "scam" | "medusa" | "links";
 
 export const PROTECTION_TIPS = [
   {
@@ -96,6 +99,12 @@ const BROWSER_TABS: Array<{
     icon: ShieldCheck,
   },
   {
+    id: "videos",
+    label: "WatchTube Videos",
+    url: "https://watch.afterthebreach.ph/medusa-safety",
+    icon: PlayCircle,
+  },
+  {
     id: "scam",
     label: "Spot the Scam",
     url: "https://safe.afterthebreach.ph/spot-the-scam",
@@ -117,9 +126,9 @@ const BROWSER_TABS: Array<{
 
 const QUICK_SEARCHES: Array<{ label: string; tab: BrowserTabId; query: string }> = [
   { label: "how to avoid phishing", tab: "tips", query: "phishing" },
+  { label: "watch incident videos", tab: "videos", query: "" },
   { label: "enable MFA", tab: "tips", query: "mfa" },
   { label: "spot fake SMS", tab: "scam", query: "" },
-  { label: "Medusa ransomware", tab: "medusa", query: "" },
   { label: "official NPC links", tab: "links", query: "" },
 ];
 
@@ -132,6 +141,7 @@ export function PcBrowserModal({
 }: PcBrowserModalProps) {
   const [activeTab, setActiveTab] = useState<BrowserTabId>("tips");
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeVideoId, setActiveVideoId] = useState(WATCHTUBE_VIDEOS[0].id);
   const [simStage, setSimStage] = useState<"normal" | "locked" | "leaked">(
     "normal",
   );
@@ -152,6 +162,8 @@ export function PcBrowserModal({
 
   const currentTabMeta =
     BROWSER_TABS.find((t) => t.id === activeTab) ?? BROWSER_TABS[0];
+  const activeVideo =
+    WATCHTUBE_VIDEOS.find((v) => v.id === activeVideoId) ?? WATCHTUBE_VIDEOS[0];
   const checkedCount = Object.values(checkedTips).filter(Boolean).length;
   const currentQ = CHALLENGE_QUESTIONS[qIndex];
 
@@ -396,7 +408,121 @@ export function PcBrowserModal({
                   </motion.div>
                 ) : null}
 
-                {/* TAB 2: SPOT THE SCAM + QUIZ */}
+                {/* TAB 2: WATCHTUBE — YOUTUBE-STYLE VIDEO BROWSER WITH PLACEHOLDER THUMBNAILS */}
+                {activeTab === "videos" ? (
+                  <motion.div
+                    key="tab-videos"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.18 }}
+                    className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+                  >
+                    {/* Main 16:9 Video Player Column */}
+                    <div className="flex flex-col gap-4 lg:col-span-7">
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1 rounded bg-[#b3262d] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                          <Play className="size-3 fill-white" /> WATCHTUBE
+                        </span>
+                        <span className="font-mono text-[10px] text-[#64748b]">
+                          EDUCATIONAL VIDEOS · PLACEHOLDER THUMBNAILS
+                        </span>
+                      </div>
+
+                      {/* 16:9 Player Box (renders iframe automatically once embedUrl is added in src/content/videos.ts) */}
+                      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-[#cbd5e1] bg-[#0f172a] text-white shadow-md">
+                        {activeVideo.embedUrl ? (
+                          <iframe
+                            src={activeVideo.embedUrl}
+                            title={activeVideo.title}
+                            className="size-full border-0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                          />
+                        ) : (
+                          <div className="flex size-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#1e293b] via-[#0f172a] to-[#2a1216] p-6 text-center">
+                            <div className="flex size-16 items-center justify-center rounded-full bg-[#b3262d] text-white shadow-lg">
+                              <Play className="ml-1 size-7 fill-white" />
+                            </div>
+                            <p className="font-mono text-[10px] tracking-[1.4px] text-[#f5d76e] uppercase">
+                              VIDEO THUMBNAIL PLACEHOLDER · {activeVideo.duration}
+                            </p>
+                            <p className="max-w-md font-display text-2xl leading-tight sm:text-3xl">
+                              {activeVideo.title}
+                            </p>
+                            <p className="font-mono text-[10px] text-[#94a3b8]">
+                              Add thumbnailUrl &amp; embedUrl in
+                              src/content/videos.ts
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex flex-col gap-2">
+                        <span className="w-fit rounded-full bg-[#fef2f2] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#b3262d]">
+                          {activeVideo.category}
+                        </span>
+                        <h3 className="text-lg font-bold leading-snug text-[#0f172a] sm:text-xl">
+                          {activeVideo.title}
+                        </h3>
+                        <p className="text-xs font-semibold text-[#475569]">
+                          {activeVideo.channel} · {activeVideo.publishedLabel}
+                        </p>
+                        <p className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4 text-xs leading-relaxed text-[#334155]">
+                          {activeVideo.summary}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Right Sidebar: Up Next Video Thumbnail List */}
+                    <div className="flex flex-col gap-3 lg:col-span-5">
+                      <p className="font-mono text-[11px] font-bold tracking-wider text-[#475569]">
+                        UP NEXT · INCIDENT &amp; SAFETY PLAYLIST
+                      </p>
+                      <div className="flex flex-col gap-2.5">
+                        {WATCHTUBE_VIDEOS.map((vid) => {
+                          const isCurrent = vid.id === activeVideo.id;
+                          return (
+                            <button
+                              key={vid.id}
+                              type="button"
+                              onClick={() => {
+                                playUiSound("open", soundEnabled);
+                                setActiveVideoId(vid.id);
+                              }}
+                              className={`flex cursor-pointer gap-3 rounded-xl border p-2.5 text-left transition-all ${
+                                isCurrent
+                                  ? "border-[#b3262d] bg-[#fef2f2]"
+                                  : "border-[#e2e8f0] bg-[#f8fafc] hover:border-[#94a3b8] hover:bg-white"
+                              }`}
+                            >
+                              {/* 16:9 Placeholder Thumbnail */}
+                              <div className="relative flex aspect-video w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#1e293b] text-white">
+                                <Play className="size-5 fill-white/90" />
+                                <span className="absolute right-1 bottom-1 rounded bg-black/80 px-1 py-0.5 font-mono text-[9px]">
+                                  {vid.duration}
+                                </span>
+                              </div>
+                              <div className="flex flex-1 flex-col justify-between gap-1">
+                                <p className="line-clamp-2 text-xs font-bold leading-snug text-[#0f172a]">
+                                  {vid.title}
+                                </p>
+                                <p className="text-[10px] text-[#64748b]">
+                                  {vid.channel}
+                                </p>
+                                <span className="w-fit rounded bg-[#e2e8f0] px-1.5 py-0.5 font-mono text-[9px] text-[#334155]">
+                                  {vid.category}
+                                </span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </motion.div>
+                ) : null}
+
+                {/* TAB 3: SPOT THE SCAM + QUIZ */}
                 {activeTab === "scam" ? (
                   <motion.div
                     key="tab-scam"

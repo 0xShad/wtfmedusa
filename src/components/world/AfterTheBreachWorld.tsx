@@ -2,18 +2,21 @@
 
 import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { ArrowLeft, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Volume2, VolumeX } from "lucide-react";
 import { ExteriorHouseScene } from "@/components/world/ExteriorHouseScene";
 import { PovDeskScene } from "@/components/world/PovDeskScene";
 import { PcBrowserModal } from "@/components/world/PcBrowserModal";
 import { PhonePhishingModal } from "@/components/world/PhonePhishingModal";
 import { CalendarModal } from "@/components/world/CalendarModal";
+import { PullChainSwitch } from "@/components/world/PullChainSwitch";
+import { NetflixTitleIntro } from "@/components/world/NetflixTitleIntro";
 import { InteractiveBroadsheet } from "@/components/game/InteractiveBroadsheet";
 import { playUiSound } from "@/lib/sound";
 
 type WorldScene = "exterior" | "desk";
 
 export function AfterTheBreachWorld() {
+  const [showIntro, setShowIntro] = useState(true);
   const [scene, setScene] = useState<WorldScene>("exterior");
   const [isZoomingIn, setIsZoomingIn] = useState(false);
   const [isNight, setIsNight] = useState(true);
@@ -52,54 +55,46 @@ export function AfterTheBreachWorld() {
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-[#0b122b]">
-      {/* Minimal Top Floating Icons (homepage.png style — zero navbar!) */}
-      <div className="pointer-events-none fixed top-5 right-6 left-6 z-30 flex items-center justify-between">
-        <div className="pointer-events-auto">
+      {/* Minimal Top Floating Controls + Hanging Pull-Chain Light Switch */}
+      <div className="pointer-events-none fixed top-0 right-4 left-4 z-30 flex items-start justify-between sm:right-6 sm:left-6">
+        <div className="pointer-events-auto pt-4 sm:pt-5">
           {scene === "desk" ? (
             <button
               type="button"
               onClick={handleStepOutside}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#111218] bg-[#f4f0e6] px-4 py-1.5 font-mono text-[11px] font-semibold tracking-[1.2px] text-[#111218] shadow-md transition-transform hover:scale-105"
+              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border-2 border-[#111218] bg-[#f4f0e6] px-4 font-mono text-[11px] font-semibold tracking-[1.2px] text-[#111218] shadow-md transition-transform hover:scale-105"
             >
               <ArrowLeft className="size-3.5" />
               <span>STEP OUTSIDE</span>
             </button>
           ) : (
-            <span className="font-display text-[28px] leading-none tracking-[1.5px] text-[#f4f0e6] drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
+            <span className="font-display text-[24px] leading-none tracking-[1.5px] text-[#f4f0e6] drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] sm:text-[28px]">
               AFTER THE BREACH
             </span>
           )}
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              playUiSound("hover", soundEnabled);
-              setIsNight((n) => !n);
-            }}
-            aria-label={isNight ? "Switch to daytime sky" : "Switch to night sky"}
-            className="flex size-10 cursor-pointer items-center justify-center rounded-full border-2 border-[#111218] bg-[#161c33]/85 text-[#f4f0e6] shadow-md transition-transform hover:scale-105"
-          >
-            {isNight ? (
-              <Moon className="size-4 text-[#f5d76e]" />
-            ) : (
-              <Sun className="size-4 text-[#f5d76e]" />
-            )}
-          </button>
+        <div className="pointer-events-auto flex items-start gap-3">
+          <div className="pt-4 sm:pt-5">
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((s) => !s)}
+              aria-label={soundEnabled ? "Mute sounds" : "Enable sounds"}
+              className="flex size-10 cursor-pointer items-center justify-center rounded-full border-2 border-[#111218] bg-[#161c33]/85 text-[#f4f0e6] shadow-md transition-transform hover:scale-105"
+            >
+              {soundEnabled ? (
+                <Volume2 className="size-4 text-[#df575c]" />
+              ) : (
+                <VolumeX className="size-4 text-[#a4a29e]" />
+              )}
+            </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setSoundEnabled((s) => !s)}
-            aria-label={soundEnabled ? "Mute sounds" : "Enable sounds"}
-            className="flex size-10 cursor-pointer items-center justify-center rounded-full border-2 border-[#111218] bg-[#161c33]/85 text-[#f4f0e6] shadow-md transition-transform hover:scale-105"
-          >
-            {soundEnabled ? (
-              <Volume2 className="size-4 text-[#df575c]" />
-            ) : (
-              <VolumeX className="size-4 text-[#a4a29e]" />
-            )}
-          </button>
+          <PullChainSwitch
+            isNight={isNight}
+            soundEnabled={soundEnabled}
+            onToggle={() => setIsNight((n) => !n)}
+          />
         </div>
       </div>
 
@@ -157,6 +152,13 @@ export function AfterTheBreachWorld() {
         open={calendarOpen}
         soundEnabled={soundEnabled}
         onClose={() => setCalendarOpen(false)}
+      />
+
+      {/* Netflix-style Framer Motion Title Intro with Cinematic Sound */}
+      <NetflixTitleIntro
+        visible={showIntro}
+        soundEnabled={soundEnabled}
+        onFinish={() => setShowIntro(false)}
       />
     </div>
   );

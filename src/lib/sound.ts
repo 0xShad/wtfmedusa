@@ -75,3 +75,53 @@ export function playUiSound(effect: SoundEffect, enabled: boolean): void {
     }
   }
 }
+
+/**
+ * Synthesizes a cinematic Netflix-documentary-style double bass-hit ("tu-dum")
+ * with a warm dark harmonic swell using Web Audio API.
+ */
+export function playNetflixIntroSound(enabled: boolean): void {
+  if (!enabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+
+  const triggerHit = (startTime: number, baseFreq: number, peakGain: number, duration: number) => {
+    const sub = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(baseFreq * 1.45, startTime);
+    sub.frequency.exponentialRampToValueAtTime(baseFreq, startTime + 0.18);
+
+    subGain.gain.setValueAtTime(0.0001, startTime);
+    subGain.gain.linearRampToValueAtTime(peakGain, startTime + 0.025);
+    subGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    sub.connect(subGain);
+    subGain.connect(ctx.destination);
+    sub.start(startTime);
+    sub.stop(startTime + duration + 0.05);
+  };
+
+  // Hit 1 ("TU")
+  triggerHit(now + 0.04, 58, 0.24, 0.42);
+  // Hit 2 ("DUM" — deeper + longer resonance)
+  triggerHit(now + 0.34, 46, 0.32, 1.55);
+
+  // Subtle dark documentary harmonic swell (D minor fifth)
+  [146.83, 220.0, 293.66].forEach((freq) => {
+    const pad = ctx.createOscillator();
+    const padGain = ctx.createGain();
+    pad.type = "triangle";
+    pad.frequency.setValueAtTime(freq, now + 0.32);
+    padGain.gain.setValueAtTime(0.0001, now + 0.32);
+    padGain.gain.linearRampToValueAtTime(0.032, now + 0.65);
+    padGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+
+    pad.connect(padGain);
+    padGain.connect(ctx.destination);
+    pad.start(now + 0.32);
+    pad.stop(now + 2.15);
+  });
+}

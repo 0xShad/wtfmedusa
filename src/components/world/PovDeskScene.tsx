@@ -2,7 +2,13 @@
 
 import { useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { Newspaper, Monitor, Smartphone, ShieldCheck } from "lucide-react";
+import {
+  Newspaper,
+  Monitor,
+  Smartphone,
+  ShieldCheck,
+  Calendar,
+} from "lucide-react";
 import { playUiSound } from "@/lib/sound";
 import { PROTECTION_TIPS } from "@/components/world/PcBrowserModal";
 
@@ -615,15 +621,15 @@ export function PovDeskScene({
         </div>
       </motion.div>
 
-      {/* Bottom Interactive Dock Hints */}
-      <div className="relative z-20 flex flex-wrap items-center justify-center gap-2.5 px-4 pb-5">
+      {/* Bottom Interactive Touch Dock (large 44px+ tap targets for phones & desktop) */}
+      <div className="relative z-20 flex flex-wrap items-center justify-center gap-2 px-3 pb-4 sm:gap-2.5 sm:px-4 sm:pb-5">
         <button
           type="button"
           onClick={() => {
             playUiSound("paper", soundEnabled);
             onOpenNewspaper();
           }}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#111218] bg-[#e8e2d5] px-4 py-2 font-mono text-[11px] font-semibold tracking-[1.2px] text-[#111218] shadow-md transition-transform hover:scale-105"
+          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-[#111218] bg-[#e8e2d5] px-4 font-mono text-[11px] font-semibold tracking-[1.1px] text-[#111218] shadow-md transition-transform hover:scale-105 active:scale-95"
         >
           <Newspaper className="size-3.5 text-[#b3262d]" />
           <span>NEWSPAPER</span>
@@ -635,10 +641,10 @@ export function PovDeskScene({
             playUiSound("open", soundEnabled);
             onOpenPcBrowser();
           }}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#111218] bg-[#b3262d] px-4 py-2 font-mono text-[11px] font-semibold tracking-[1.2px] text-[#f4f0e6] shadow-md transition-transform hover:scale-105"
+          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-[#111218] bg-[#b3262d] px-4 font-mono text-[11px] font-semibold tracking-[1.1px] text-[#f4f0e6] shadow-md transition-transform hover:scale-105 active:scale-95"
         >
           <Monitor className="size-3.5" />
-          <span>PC BROWSER (PROTECTION)</span>
+          <span>PC BROWSER</span>
         </button>
 
         <button
@@ -647,13 +653,25 @@ export function PovDeskScene({
             playUiSound("open", soundEnabled);
             onOpenPhone();
           }}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#111218] bg-[#1f2435] px-4 py-2 font-mono text-[11px] font-semibold tracking-[1.2px] text-[#f4f0e6] shadow-md transition-transform hover:scale-105"
+          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-[#111218] bg-[#1f2435] px-4 font-mono text-[11px] font-semibold tracking-[1.1px] text-[#f4f0e6] shadow-md transition-transform hover:scale-105 active:scale-95"
         >
           <Smartphone className="size-3.5 text-[#df575c]" />
-          <span>{phoneHandled ? "PHONE (CHECKED ✓)" : "PHONE (1 NEW SMS!)"}</span>
+          <span>{phoneHandled ? "PHONE ✓" : "PHONE (1 SMS)"}</span>
         </button>
 
-        <span className="hidden items-center gap-1.5 rounded-full border border-border-subtle/70 bg-bg-primary/70 px-3.5 py-2 font-mono text-[10px] tracking-[1.2px] text-text-secondary lg:inline-flex">
+        <button
+          type="button"
+          onClick={() => {
+            playUiSound("paper", soundEnabled);
+            onOpenCalendar();
+          }}
+          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-[#111218] bg-[#f4f0e6] px-4 font-mono text-[11px] font-semibold tracking-[1.1px] text-[#111218] shadow-md transition-transform hover:scale-105 active:scale-95"
+        >
+          <Calendar className="size-3.5 text-[#b3262d]" />
+          <span>CALENDAR</span>
+        </button>
+
+        <span className="hidden items-center gap-1.5 rounded-full border border-border-subtle/70 bg-bg-primary/70 px-3.5 py-2 font-mono text-[10px] tracking-[1.2px] text-text-secondary xl:inline-flex">
           <ShieldCheck className="size-3.5 text-[#4ea86d]" />
           <span>
             {hoveredItem ??

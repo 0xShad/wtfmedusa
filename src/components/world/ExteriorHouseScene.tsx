@@ -22,16 +22,19 @@ export function ExteriorHouseScene({
   soundEnabled,
   onEnterHouse,
 }: ExteriorHouseSceneProps) {
-  // World position 0..100 (0 = start of road on left, ~66 = right in front of the OPEN door)
-  const [pos, setPos] = useState(14);
+  // World position 8..88 (clamped inside left/right cul-de-sac street fences; door is ~62)
+  const [pos, setPos] = useState(18);
   const [facingLeft, setFacingLeft] = useState(false);
   const [isMoving, setIsMoving] = useState(false);
   const [walkPhase, setWalkPhase] = useState(0);
   const [bubbleText, setBubbleText] = useState<string | null>(
-    "Scroll or press A / D to walk down the road!",
+    "Walk to the house and click OPEN!",
   );
   const [mailboxWiggle, setMailboxWiggle] = useState(false);
+  const [maxPanPx, setMaxPanPx] = useState(0);
 
+  const stageRef = useRef<HTMLDivElement>(null);
+  const touchStartXRef = useRef<number | null>(null);
   const keysRef = useRef<{ left: boolean; right: boolean }>({
     left: false,
     right: false,
@@ -43,7 +46,22 @@ export function ExteriorHouseScene({
     posRef.current = pos;
   }, [pos]);
 
-  const isNearDoor = pos >= 52 && pos <= 78;
+  // Measure exact stage vs viewport width so camera NEVER pans past the road endcaps
+  useEffect(() => {
+    const updateBounds = () => {
+      if (!stageRef.current) return;
+      const overflow = Math.max(
+        0,
+        stageRef.current.offsetWidth - window.innerWidth,
+      );
+      setMaxPanPx(overflow);
+    };
+    updateBounds();
+    window.addEventListener("resize", updateBounds);
+    return () => window.removeEventListener("resize", updateBounds);
+  }, []);
+
+  const isNearDoor = pos >= 50 && pos <= 74;
 
   // WASD + Arrow keys continuous smooth walking loop + Enter/E to open door
   useEffect(() => {
@@ -88,7 +106,7 @@ export function ExteriorHouseScene({
       setFacingLeft(delta < 0);
       setIsMoving(true);
       setWalkPhase((p) => p + Math.abs(delta) * 0.55);
-      setPos((prev) => Math.max(4, Math.min(92, prev + delta)));
+      setPos((prev) => Math.max(8, Math.min(88, prev + delta)));
       setBubbleText(null);
 
       if (stopWheelTimer.current) window.clearTimeout(stopWheelTimer.current);
@@ -105,7 +123,7 @@ export function ExteriorHouseScene({
         setFacingLeft(dir < 0);
         setIsMoving(true);
         setWalkPhase((p) => p + 0.24);
-        setPos((prev) => Math.max(4, Math.min(92, prev + dir * 0.55)));
+        setPos((prev) => Math.max(8, Math.min(88, prev + dir * 0.55)));
         setBubbleText(null);
       } else if (!stopWheelTimer.current) {
         setIsMoving(false);
@@ -132,15 +150,46 @@ export function ExteriorHouseScene({
     setBubbleText(text);
   };
 
-  // World is 2200px wide in SVG coordinates; camera follows the character smoothly without cutting off the house!
-  const charWorldX = 180 + (pos / 100) * 1650; // 180..1830 (House door is at x=1302)
-  const cameraPanX = -Math.max(0, Math.min(44, (pos - 18) * 0.72)); // smooth horizontal pan %
+  // World is 2200px wide; character walks smoothly between left barrier (x=170) and right barrier (x=1960)
+  const normalizedPos = (pos - 8) / 80; // 0..1
+  const charWorldX = 175 + normalizedPos * 1760;
+  const cameraPanPx = -Math.max(0, Math.min(maxPanPx, normalizedPos * maxPanPx));
 
   const legSwing = isMoving ? Math.sin(walkPhase) * 18 : 0;
   const walkBob = isMoving ? Math.abs(Math.sin(walkPhase)) * -4 : 0;
 
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const startX = touchStartXRef.current;
+    const currentX = e.touches[0]?.clientX;
+    if (startX === null || currentX === undefined) return;
+    const dx = startX - currentX;
+    if (Math.abs(dx) < 3) return;
+    touchStartXRef.current = currentX;
+
+    const step = dx * 0.14;
+    setFacingLeft(step < 0);
+    setIsMoving(true);
+    setWalkPhase((p) => p + Math.abs(step) * 0.55);
+    setPos((prev) => Math.max(8, Math.min(88, prev + step)));
+    setBubbleText(null);
+
+    if (stopWheelTimer.current) window.clearTimeout(stopWheelTimer.current);
+    stopWheelTimer.current = window.setTimeout(() => setIsMoving(false), 150);
+  };
+
+  const handleTouchEnd = () => {
+    touchStartXRef.current = null;
+  };
+
   return (
     <motion.div
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
       initial={{ opacity: 0, scale: 1.04 }}
       animate={
         isZoomingIn ? { opacity: 0, scale: 4.4 } : { opacity: 1, scale: 1 }
@@ -196,10 +245,11 @@ export function ExteriorHouseScene({
         </svg>
       ) : null}
 
-      {/* Wide Scrollable / Walkable Neighborhood Street & House SVG — pulled back so full roof & road stay visible */}
+      {/* Wide Scrollable / Walkable Neighborhood Street & House SVG — mathematically clamped to road bounds */}
       <div
-        className="relative z-10 flex h-[88vh] w-[178vw] min-w-[1550px] items-end will-change-transform transition-transform duration-150 ease-out"
-        style={{ transform: `translate3d(${cameraPanX}%, 0, 0)` }}
+        ref={stageRef}
+        className="relative z-10 flex h-[88vh] w-[178vw] min-w-[1480px] items-end will-change-transform transition-transform duration-150 ease-out"
+        style={{ transform: `translate3d(${cameraPanPx.toFixed(1)}px, 0, 0)` }}
       >
         <svg
           viewBox="0 -90 2200 760"
@@ -283,6 +333,33 @@ export function ExteriorHouseScene({
                 opacity="0.65"
               />
             ))}
+          </g>
+
+          {/* Left & Right Cul-de-Sac Street Barriers (clear max road bounds!) */}
+          <g stroke="#111218" strokeWidth="3.5" strokeLinejoin="round">
+            {/* Left End Wooden Fence + Barangay Sign */}
+            <rect x="20" y="424" width="12" height="62" fill="#6d482e" />
+            <rect x="86" y="424" width="12" height="62" fill="#6d482e" />
+            <rect x="14" y="434" width="90" height="14" fill="#c9a54c" />
+            <rect x="14" y="456" width="90" height="14" fill="#c9a54c" />
+            <rect x="46" y="378" width="10" height="96" fill="#383e4f" />
+            <rect x="16" y="346" width="76" height="34" rx="4" fill="#2f70a2" />
+            <text x="54" y="367" textAnchor="middle" fill="#f4f0e6" stroke="none" fontFamily="monospace" fontSize="9" fontWeight="700">
+              START RD
+            </text>
+
+            {/* Right End Wooden Barricade + END OF STREET Sign + Bushes */}
+            <circle cx="2128" cy="452" r="28" fill="#2c633b" />
+            <circle cx="2162" cy="458" r="22" fill="#357a47" />
+            <rect x="2060" y="424" width="12" height="62" fill="#6d482e" />
+            <rect x="2136" y="424" width="12" height="62" fill="#6d482e" />
+            <rect x="2052" y="434" width="104" height="14" fill="#b3262d" />
+            <rect x="2052" y="456" width="104" height="14" fill="#ece7dc" />
+            <rect x="2096" y="374" width="10" height="100" fill="#383e4f" />
+            <rect x="2058" y="342" width="88" height="34" rx="4" fill="#b3262d" />
+            <text x="2102" y="363" textAnchor="middle" fill="#f4f0e6" stroke="none" fontFamily="monospace" fontSize="9" fontWeight="700">
+              STREET END
+            </text>
           </g>
 
           {/* Street Trees & Bench along the early road */}
@@ -670,11 +747,60 @@ export function ExteriorHouseScene({
         </svg>
       </div>
 
-      {/* Bottom Walk & Enter Controls Hint */}
+      {/* Bottom Walk & Enter Controls — Touch-friendly Hold Buttons on Mobile + Keyboard Hint on Desktop */}
       {!isZoomingIn ? (
-        <div className="pointer-events-none fixed right-0 bottom-5 left-0 z-20 flex flex-wrap items-center justify-center gap-3 px-4">
-          <div className="rounded-full border-2 border-[#111218] bg-[#161c33]/90 px-4 py-2 font-mono text-[10px] tracking-[1.3px] text-[#f4f0e6] shadow-lg">
-            SCROLL OR USE <strong className="text-[#f5d76e]">A / D</strong> (← →) TO WALK
+        <div className="pointer-events-none fixed right-0 bottom-4 left-0 z-20 flex flex-wrap items-center justify-center gap-2.5 px-3 sm:bottom-5 sm:gap-3">
+          {/* Mobile / Touch Hold-to-Walk Controls */}
+          <div className="pointer-events-auto flex items-center gap-2">
+            <button
+              type="button"
+              onPointerDown={() => {
+                keysRef.current.left = true;
+              }}
+              onPointerUp={() => {
+                keysRef.current.left = false;
+                setIsMoving(false);
+              }}
+              onPointerLeave={() => {
+                keysRef.current.left = false;
+                setIsMoving(false);
+              }}
+              onPointerCancel={() => {
+                keysRef.current.left = false;
+                setIsMoving(false);
+              }}
+              aria-label="Walk left"
+              className="flex h-11 cursor-pointer items-center justify-center rounded-full border-2 border-[#111218] bg-[#161c33]/92 px-4 font-mono text-xs font-bold text-[#f4f0e6] shadow-lg active:scale-95"
+            >
+              ◀ WALK
+            </button>
+
+            <button
+              type="button"
+              onPointerDown={() => {
+                keysRef.current.right = true;
+              }}
+              onPointerUp={() => {
+                keysRef.current.right = false;
+                setIsMoving(false);
+              }}
+              onPointerLeave={() => {
+                keysRef.current.right = false;
+                setIsMoving(false);
+              }}
+              onPointerCancel={() => {
+                keysRef.current.right = false;
+                setIsMoving(false);
+              }}
+              aria-label="Walk right"
+              className="flex h-11 cursor-pointer items-center justify-center rounded-full border-2 border-[#111218] bg-[#161c33]/92 px-4 font-mono text-xs font-bold text-[#f4f0e6] shadow-lg active:scale-95"
+            >
+              WALK ▶
+            </button>
+          </div>
+
+          <div className="hidden rounded-full border-2 border-[#111218] bg-[#161c33]/90 px-4 py-2 font-mono text-[10px] tracking-[1.3px] text-[#f4f0e6] shadow-lg md:block">
+            SCROLL OR <strong className="text-[#f5d76e]">A / D</strong> TO WALK
           </div>
 
           <button
@@ -683,15 +809,13 @@ export function ExteriorHouseScene({
               playUiSound("open", soundEnabled);
               onEnterHouse();
             }}
-            className={`pointer-events-auto cursor-pointer rounded-full border-2 border-[#111218] px-5 py-2 font-mono text-[11px] font-semibold tracking-[1.3px] shadow-lg transition-transform hover:scale-105 ${
+            className={`pointer-events-auto flex h-11 cursor-pointer items-center rounded-full border-2 border-[#111218] px-5 font-mono text-[11px] font-semibold tracking-[1.3px] shadow-lg transition-transform hover:scale-105 ${
               isNearDoor
                 ? "bg-[#b3262d] text-[#f4f0e6]"
                 : "bg-[#f4f0e6] text-[#111218]"
             }`}
           >
-            {isNearDoor
-              ? 'PRESS E OR CLICK "OPEN" TO ENTER →'
-              : 'CLICK "OPEN" TO STEP INSIDE →'}
+            {isNearDoor ? 'ENTER "OPEN" →' : 'OPEN DOOR →'}
           </button>
         </div>
       ) : null}
