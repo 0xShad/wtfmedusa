@@ -6,6 +6,7 @@ import { ArrowLeft, Moon, Sun, Volume2, VolumeX } from "lucide-react";
 import { ExteriorHouseScene } from "@/components/world/ExteriorHouseScene";
 import { PovDeskScene } from "@/components/world/PovDeskScene";
 import { PcBrowserModal } from "@/components/world/PcBrowserModal";
+import { PhonePhishingModal } from "@/components/world/PhonePhishingModal";
 import { InteractiveBroadsheet } from "@/components/game/InteractiveBroadsheet";
 import { playUiSound } from "@/lib/sound";
 
@@ -19,6 +20,8 @@ export function AfterTheBreachWorld() {
 
   const [newspaperOpen, setNewspaperOpen] = useState(false);
   const [pcBrowserOpen, setPcBrowserOpen] = useState(false);
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  const [phoneHandled, setPhoneHandled] = useState(false);
   const [checkedTips, setCheckedTips] = useState<Record<string, boolean>>({});
 
   const checkedTipsCount = Object.values(checkedTips).filter(Boolean).length;
@@ -36,6 +39,7 @@ export function AfterTheBreachWorld() {
     playUiSound("open", soundEnabled);
     setNewspaperOpen(false);
     setPcBrowserOpen(false);
+    setPhoneOpen(false);
     setScene("exterior");
   };
 
@@ -96,7 +100,7 @@ export function AfterTheBreachWorld() {
         </div>
       </div>
 
-      {/* Scene 1 (Exterior House) -> Zoom Into Doorway -> Scene 2 (POV Desk) */}
+      {/* Scene 1 (Walkable Street & House) -> Zoom Into Doorway -> Scene 2 (POV Desk) */}
       <AnimatePresence mode="wait">
         {scene === "exterior" ? (
           <ExteriorHouseScene
@@ -112,26 +116,36 @@ export function AfterTheBreachWorld() {
             isNight={isNight}
             soundEnabled={soundEnabled}
             checkedTipsCount={checkedTipsCount}
+            phoneHandled={phoneHandled}
             onOpenNewspaper={() => setNewspaperOpen(true)}
             onOpenPcBrowser={() => setPcBrowserOpen(true)}
+            onOpenPhone={() => setPhoneOpen(true)}
           />
         )}
       </AnimatePresence>
 
-      {/* Flippable 4-Page Broadsheet Newspaper */}
+      {/* Vintage Archival 4-Page Broadsheet Newspaper */}
       <InteractiveBroadsheet
         open={newspaperOpen}
         soundEnabled={soundEnabled}
         onFoldPaper={() => setNewspaperOpen(false)}
       />
 
-      {/* Interactive PC Browser Screen (Protection Tips, Spot the Scam, Medusa, Official Links) */}
+      {/* Interactive PC Browser Screen */}
       <PcBrowserModal
         open={pcBrowserOpen}
         soundEnabled={soundEnabled}
         checkedTips={checkedTips}
         onToggleTip={handleToggleTip}
         onClose={() => setPcBrowserOpen(false)}
+      />
+
+      {/* Interactive Smartphone Phishing Simulation */}
+      <PhonePhishingModal
+        open={phoneOpen}
+        soundEnabled={soundEnabled}
+        onPhoneHandled={() => setPhoneHandled(true)}
+        onClose={() => setPhoneOpen(false)}
       />
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { Newspaper, Monitor, ShieldCheck } from "lucide-react";
+import { Newspaper, Monitor, Smartphone, ShieldCheck } from "lucide-react";
 import { playUiSound } from "@/lib/sound";
 import { PROTECTION_TIPS } from "@/components/world/PcBrowserModal";
 
@@ -10,16 +10,20 @@ type PovDeskSceneProps = {
   isNight: boolean;
   soundEnabled: boolean;
   checkedTipsCount: number;
+  phoneHandled: boolean;
   onOpenNewspaper: () => void;
   onOpenPcBrowser: () => void;
+  onOpenPhone: () => void;
 };
 
 export function PovDeskScene({
   isNight,
   soundEnabled,
   checkedTipsCount,
+  phoneHandled,
   onOpenNewspaper,
   onOpenPcBrowser,
+  onOpenPhone,
 }: PovDeskSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [lampOn, setLampOn] = useState(true);
@@ -51,14 +55,14 @@ export function PovDeskScene({
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       className="relative flex h-screen w-screen flex-col items-center justify-center overflow-hidden bg-[#181b28] select-none"
     >
-      {/* Room Wall Background */}
+      {/* Room Wall Background with subtle vertical wallpaper stripes */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 transition-colors duration-700"
         style={{
           background: isNight
-            ? "linear-gradient(180deg, #161b2c 0%, #1d2236 62%, #131520 100%)"
-            : "linear-gradient(180deg, #3c4863 0%, #4e5a74 62%, #293042 100%)",
+            ? "repeating-linear-gradient(90deg, #161b2c 0px, #161b2c 48px, #191f32 48px, #191f32 96px)"
+            : "repeating-linear-gradient(90deg, #3c4863 0px, #3c4863 48px, #43506d 48px, #43506d 96px)",
         }}
       />
 
@@ -69,85 +73,145 @@ export function PovDeskScene({
         style={{
           opacity: lampOn ? 1 : 0.15,
           background:
-            "radial-gradient(circle at 26% 54%, rgba(246, 206, 110, 0.25) 0%, rgba(246, 206, 110, 0.05) 38%, rgba(12, 14, 22, 0.55) 80%)",
+            "radial-gradient(circle at 26% 54%, rgba(246, 206, 110, 0.28) 0%, rgba(246, 206, 110, 0.06) 38%, rgba(12, 14, 22, 0.58) 80%)",
         }}
       />
 
-      {/* First-Person POV Illustrated Desk Canvas (with subtle mouse parallax) */}
+      {/* First-Person POV Illustrated Desk Canvas */}
       <motion.div
         style={{ x: deskX, y: deskY }}
-        className="relative z-10 flex w-full max-w-[1180px] flex-1 items-center justify-center px-3 sm:px-6"
+        className="relative z-10 flex w-full max-w-[1200px] flex-1 items-center justify-center px-3 sm:px-6"
       >
         <div className="relative w-full">
-          {/* Playful Mug Toast */}
           {mugToast ? (
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="pointer-events-none absolute right-[10%] bottom-[38%] z-30 rounded-xl border-2 border-[#111218] bg-[#f4f0e6] px-3.5 py-2 font-mono text-[11px] font-medium text-[#111218] shadow-lg"
+              className="pointer-events-none absolute right-[8%] bottom-[38%] z-30 rounded-xl border-2 border-[#111218] bg-[#f4f0e6] px-3.5 py-2 font-mono text-[11px] font-medium text-[#111218] shadow-lg"
             >
               Sip slow. Pause before you click any urgent link.
             </motion.div>
           ) : null}
 
           <svg
-            viewBox="0 0 1120 640"
+            viewBox="0 0 1160 650"
             className="block h-auto w-full drop-shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
             role="img"
-            aria-label="First-person POV study desk with interactive newspaper, PC monitor, desk lamp, sticky notes, and mug"
+            aria-label="Rich first-person POV study desk with newspaper, PC monitor, vibrating smartphone with notification, corkboard, bookshelf, lamp, and mug"
           >
-            {/* WINDOW BEHIND THE DESK */}
+            {/* LEFT WALL CORKBOARD WITH PINNED MEDUSA CASE NOTES */}
+            <g stroke="#111218" strokeWidth="3.5" strokeLinejoin="round">
+              <rect x="26" y="70" width="168" height="170" rx="4" fill="#8f5c38" />
+              <rect x="36" y="80" width="148" height="150" fill="#a8744c" strokeWidth="2.5" />
+              {/* Pinned notes */}
+              <rect x="48" y="94" width="54" height="44" fill="#ece7dc" strokeWidth="2" />
+              <rect x="116" y="102" width="54" height="48" fill="#f5d76e" strokeWidth="2" />
+              <rect x="64" y="162" width="66" height="48" fill="#ece7dc" strokeWidth="2" />
+              {/* Red investigation string */}
+              <line x1="75" y1="98" x2="142" y2="108" stroke="#b3262d" strokeWidth="2.2" />
+              <line x1="142" y1="108" x2="96" y2="168" stroke="#b3262d" strokeWidth="2.2" />
+              {/* Red pins */}
+              <circle cx="75" cy="98" r="3.5" fill="#b3262d" strokeWidth="1.5" />
+              <circle cx="142" cy="108" r="3.5" fill="#b3262d" strokeWidth="1.5" />
+              <circle cx="96" cy="168" r="3.5" fill="#b3262d" strokeWidth="1.5" />
+            </g>
+
+            {/* WINDOW BEHIND THE DESK + COZY CURTAINS */}
             <g stroke="#111218" strokeWidth="4" strokeLinejoin="round">
               <rect
-                x="110"
+                x="230"
                 y="34"
-                width="900"
+                width="700"
                 height="265"
                 rx="6"
                 fill={isNight ? "#0d1633" : "#6f95c2"}
               />
-              {/* Stars in night window */}
               {isNight ? (
-                <g stroke="none" fill="#f1efe9" opacity="0.8">
-                  <circle cx="190" cy="88" r="2.2" />
-                  <circle cx="320" cy="115" r="1.8" />
-                  <circle cx="480" cy="72" r="2.4" />
-                  <circle cx="670" cy="94" r="1.8" />
-                  <circle cx="840" cy="82" r="2.5" />
-                  <circle cx="920" cy="130" r="2" />
-                  {/* Crescent moon */}
-                  <circle cx="885" cy="100" r="20" fill="#f6d573" />
-                  <circle cx="894" cy="95" r="18" fill="#0d1633" />
+                <g stroke="none" fill="#f1efe9" opacity="0.85">
+                  <circle cx="310" cy="88" r="2.2" />
+                  <circle cx="420" cy="115" r="1.8" />
+                  <circle cx="560" cy="72" r="2.4" />
+                  <circle cx="710" cy="94" r="1.8" />
+                  <circle cx="810" cy="82" r="2.5" />
+                  <circle cx="845" cy="98" r="20" fill="#f6d573" />
+                  <circle cx="854" cy="93" r="18" fill="#0d1633" />
                 </g>
               ) : null}
-              {/* Window mullions */}
-              <line x1="410" y1="34" x2="410" y2="299" stroke="#2c3347" strokeWidth="8" />
-              <line x1="710" y1="34" x2="710" y2="299" stroke="#2c3347" strokeWidth="8" />
-              <line x1="110" y1="175" x2="1010" y2="175" stroke="#2c3347" strokeWidth="8" />
-              {/* Outer window frame */}
-              <rect
-                x="110"
-                y="34"
-                width="900"
-                height="265"
-                rx="6"
-                fill="none"
-                stroke="#111218"
-                strokeWidth="5"
+              {/* Distant skyline inside window */}
+              <path
+                d="M230,299 L230,225 L290,225 L290,195 L350,195 L350,240 L430,240 L430,185 L510,185 L510,235 L620,235 L620,200 L700,200 L700,230 L790,230 L790,190 L860,190 L860,245 L930,245 L930,299 Z"
+                fill={isNight ? "#121b38" : "#5a7496"}
+                stroke="none"
               />
+              {/* Mullions */}
+              <line x1="465" y1="34" x2="465" y2="299" stroke="#2c3347" strokeWidth="8" />
+              <line x1="695" y1="34" x2="695" y2="299" stroke="#2c3347" strokeWidth="8" />
+              <line x1="230" y1="175" x2="930" y2="175" stroke="#2c3347" strokeWidth="8" />
+              {/* Curtain Rod + Side Curtains */}
+              <line x1="205" y1="26" x2="955" y2="26" stroke="#2f2a27" strokeWidth="7" strokeLinecap="round" />
+              <path d="M 218 28 L 288 28 L 266 312 L 210 312 Z" fill="#2e3b5c" />
+              <path d="M 872 28 L 942 28 L 950 312 L 894 312 Z" fill="#2e3b5c" />
             </g>
 
-            {/* WOODEN DESK SURFACE (First-Person POV Trapezoid) */}
+            {/* RIGHT WALL SHELF WITH BOOKS & POTTED PLANT */}
+            <g stroke="#111218" strokeWidth="3.5" strokeLinejoin="round">
+              {/* Shelf plank */}
+              <rect x="970" y="185" width="166" height="14" rx="2" fill="#6d482e" />
+              {/* Books on shelf */}
+              <rect x="984" y="128" width="22" height="57" fill="#b3262d" />
+              <rect x="1008" y="138" width="20" height="47" fill="#2f70a2" />
+              <rect x="1030" y="132" width="22" height="53" fill="#c9a54c" />
+              {/* Potted plant */}
+              <rect x="1076" y="155" width="36" height="30" rx="3" fill="#8f4c36" />
+              <circle cx="1094" cy="142" r="16" fill="#2e6b3e" />
+              <circle cx="1082" cy="146" r="11" fill="#357a47" />
+              <circle cx="1106" cy="145" r="11" fill="#357a47" />
+
+              {/* Wall Calendar ("SEP 2023") */}
+              <rect x="984" y="226" width="110" height="106" rx="4" fill="#ece7dc" />
+              <rect x="984" y="226" width="110" height="28" rx="4" fill="#b3262d" />
+              <text
+                x="1039"
+                y="245"
+                textAnchor="middle"
+                fill="#ece7dc"
+                stroke="none"
+                fontFamily="monospace"
+                fontSize="11"
+                fontWeight="700"
+              >
+                SEP 2023
+              </text>
+              <text
+                x="1039"
+                y="298"
+                textAnchor="middle"
+                fill="#141312"
+                stroke="none"
+                fontFamily="var(--font-bebas-neue), sans-serif"
+                fontSize="44"
+              >
+                22
+              </text>
+              <circle cx="1039" cy="285" r="24" fill="none" stroke="#b3262d" strokeWidth="2.5" strokeDasharray="6 3" />
+            </g>
+
+            {/* WOODEN DESK SURFACE (First-Person POV) */}
             <g stroke="#111218" strokeWidth="4.5" strokeLinejoin="round">
               <polygon
-                points="30,382 1090,382 1120,636 0,636"
+                points="24,382 1136,382 1160,646 0,646"
                 fill="#7a5438"
               />
-              {/* Warm lamp reflection pool on desk */}
+              {/* Desk Mat under Keyboard & Mouse */}
+              <polygon
+                points="388,438 830,438 854,548 364,548"
+                fill="#202430"
+                strokeWidth="3.5"
+              />
               {lampOn ? (
                 <ellipse
-                  cx="300"
+                  cx="310"
                   cy="495"
                   rx="240"
                   ry="85"
@@ -156,9 +220,7 @@ export function PovDeskScene({
                   stroke="none"
                 />
               ) : null}
-              {/* Subtle wood grain lines */}
-              <line x1="70" y1="435" x2="1050" y2="435" stroke="#63422a" strokeWidth="2.5" />
-              <line x1="40" y1="530" x2="1080" y2="530" stroke="#63422a" strokeWidth="2.5" />
+              <line x1="60" y1="435" x2="1100" y2="435" stroke="#63422a" strokeWidth="2.5" />
             </g>
 
             {/* 1. CLICKABLE DESK LAMP (Far Left) */}
@@ -174,48 +236,49 @@ export function PovDeskScene({
               strokeWidth="4"
               strokeLinejoin="round"
             >
-              {/* Lamp light cone */}
               {lampOn ? (
                 <polygon
-                  points="162,276 80,500 310,500 225,276"
-                  fill="url(#deskLampCone)"
+                  points="154,276 72,500 302,500 218,276"
+                  fill="url(#deskLampCone2)"
                   stroke="none"
                 />
               ) : null}
               <defs>
-                <linearGradient id="deskLampCone" x1="0.5" y1="0" x2="0.5" y2="1">
+                <linearGradient id="deskLampCone2" x1="0.5" y1="0" x2="0.5" y2="1">
                   <stop offset="0%" stopColor="#ffe184" stopOpacity="0.48" />
                   <stop offset="100%" stopColor="#ffe184" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              {/* Base & articulated arm */}
-              <ellipse cx="145" cy="436" rx="46" ry="15" fill="#2d3448" />
+              <ellipse cx="135" cy="436" rx="46" ry="15" fill="#2d3448" />
               <path
-                d="M 145 426 L 122 330 L 185 268"
+                d="M 135 426 L 114 330 L 178 268"
                 fill="none"
                 stroke="#3d465e"
                 strokeWidth="12"
                 strokeLinecap="round"
               />
               <path
-                d="M 145 426 L 122 330 L 185 268"
+                d="M 135 426 L 114 330 L 178 268"
                 fill="none"
                 stroke="#111218"
                 strokeWidth="4"
                 strokeLinecap="round"
               />
-              {/* Lamp Shade */}
-              <path
-                d="M 152 276 Q 192 224 236 276 Z"
-                fill="#46a3bf"
-              />
+              <path d="M 145 276 Q 186 224 230 276 Z" fill="#46a3bf" />
               <ellipse
-                cx="194"
+                cx="188"
                 cy="278"
                 rx="18"
                 ry="7"
                 fill={lampOn ? "#fff0a8" : "#4b5263"}
               />
+            </g>
+
+            {/* Pen Cup beside Lamp */}
+            <g stroke="#111218" strokeWidth="3.5" strokeLinejoin="round">
+              <line x1="234" y1="382" x2="226" y2="350" stroke="#b3262d" strokeWidth="6" strokeLinecap="round" />
+              <line x1="248" y1="382" x2="254" y2="346" stroke="#f5d76e" strokeWidth="6" strokeLinecap="round" />
+              <rect x="220" y="382" width="42" height="46" rx="4" fill="#3a435a" />
             </g>
 
             {/* 2. CLICKABLE PC MONITOR (Center — Opens Protection Tips Browser!) */}
@@ -234,118 +297,50 @@ export function PovDeskScene({
               strokeWidth="4"
               strokeLinejoin="round"
             >
-              {/* Monitor Stand */}
-              <rect x="526" y="392" width="68" height="44" fill="#2b3040" />
-              <rect x="466" y="426" width="188" height="16" rx="5" fill="#3a4156" />
+              <rect x="546" y="392" width="68" height="44" fill="#2b3040" />
+              <rect x="486" y="426" width="188" height="16" rx="5" fill="#3a4156" />
+              <rect x="376" y="148" width="408" height="252" rx="14" fill="#282d3d" />
+              <rect x="394" y="166" width="372" height="214" rx="6" fill="#121622" strokeWidth="3" />
 
-              {/* Monitor Bezel */}
-              <rect
-                x="356"
-                y="148"
-                width="408"
-                height="252"
-                rx="14"
-                fill="#282d3d"
-                className="transition-transform duration-200"
-              />
-
-              {/* Live Glowing Browser Screen Inside Monitor */}
-              <rect
-                x="374"
-                y="166"
-                width="372"
-                height="214"
-                rx="6"
-                fill="#121622"
-                stroke="#111218"
-                strokeWidth="3"
-              />
-
-              {/* Mini Browser Top Bar */}
-              <rect x="374" y="166" width="372" height="28" rx="4" fill="#1d2233" strokeWidth="2.5" />
-              <circle cx="390" cy="180" r="4.5" fill="#df575c" stroke="none" />
-              <circle cx="404" cy="180" r="4.5" fill="#d5a34a" stroke="none" />
-              <circle cx="418" cy="180" r="4.5" fill="#4ea86d" stroke="none" />
-              <rect x="436" y="173" width="220" height="14" rx="4" fill="#0d1018" stroke="none" />
-              <text
-                x="446"
-                y="183"
-                fill="#a4a29e"
-                stroke="none"
-                fontFamily="monospace"
-                fontSize="8.5"
-              >
+              {/* Mini Browser Bar */}
+              <rect x="394" y="166" width="372" height="28" rx="4" fill="#1d2233" strokeWidth="2.5" />
+              <circle cx="410" cy="180" r="4.5" fill="#df575c" stroke="none" />
+              <circle cx="424" cy="180" r="4.5" fill="#d5a34a" stroke="none" />
+              <circle cx="438" cy="180" r="4.5" fill="#4ea86d" stroke="none" />
+              <rect x="456" y="173" width="220" height="14" rx="4" fill="#0d1018" stroke="none" />
+              <text x="466" y="183" fill="#a4a29e" stroke="none" fontFamily="monospace" fontSize="8.5">
                 safe.afterthebreach.ph/protect
               </text>
 
-              {/* Mini Browser Content Preview */}
-              <rect
-                x="392"
-                y="208"
-                width="336"
-                height="62"
-                rx="6"
-                fill="#1d2233"
-                stroke="#b3262d"
-                strokeWidth="2"
-              />
-              <text
-                x="408"
-                y="232"
-                fill="#df575c"
-                stroke="none"
-                fontFamily="monospace"
-                fontSize="10"
-              >
-                ● CYBER PROTECTION GUIDE
+              <rect x="412" y="208" width="336" height="62" rx="6" fill="#1d2233" stroke="#b3262d" strokeWidth="2" />
+              <text x="428" y="232" fill="#df575c" stroke="none" fontFamily="monospace" fontSize="10">
+                ● CYBER PROTECTION BROWSER
               </text>
-              <text
-                x="408"
-                y="256"
-                fill="#f1efe9"
-                stroke="none"
-                fontFamily="var(--font-bebas-neue), sans-serif"
-                fontSize="24"
-                letterSpacing="1.5"
-              >
+              <text x="428" y="256" fill="#f1efe9" stroke="none" fontFamily="var(--font-bebas-neue), sans-serif" fontSize="24" letterSpacing="1.5">
                 HOW TO STAY SAFE AFTER A BREACH
               </text>
 
-              {/* Mini clickable cards preview */}
-              <rect x="392" y="284" width="104" height="78" rx="5" fill="#1a2230" stroke="#343b52" strokeWidth="2" />
-              <text x="404" y="308" fill="#4ea86d" stroke="none" fontFamily="monospace" fontSize="9">
-                01 MFA
-              </text>
-              <text x="404" y="328" fill="#f1efe9" stroke="none" fontFamily="monospace" fontSize="8">
-                PASSWORDS
-              </text>
+              <rect x="412" y="284" width="104" height="78" rx="5" fill="#1a2230" stroke="#343b52" strokeWidth="2" />
+              <text x="424" y="308" fill="#4ea86d" stroke="none" fontFamily="monospace" fontSize="9">01 MFA</text>
+              <text x="424" y="328" fill="#f1efe9" stroke="none" fontFamily="monospace" fontSize="8">PASSWORDS</text>
 
-              <rect x="508" y="284" width="104" height="78" rx="5" fill="#1a2230" stroke="#343b52" strokeWidth="2" />
-              <text x="520" y="308" fill="#d5a34a" stroke="none" fontFamily="monospace" fontSize="9">
-                02 SCAMS
-              </text>
-              <text x="520" y="328" fill="#f1efe9" stroke="none" fontFamily="monospace" fontSize="8">
-                SPOT FAKE
-              </text>
+              <rect x="528" y="284" width="104" height="78" rx="5" fill="#1a2230" stroke="#343b52" strokeWidth="2" />
+              <text x="540" y="308" fill="#d5a34a" stroke="none" fontFamily="monospace" fontSize="9">02 SCAMS</text>
+              <text x="540" y="328" fill="#f1efe9" stroke="none" fontFamily="monospace" fontSize="8">SPOT FAKE</text>
 
-              <rect x="624" y="284" width="104" height="78" rx="5" fill="#261519" stroke="#b3262d" strokeWidth="2" />
-              <text x="636" y="308" fill="#df575c" stroke="none" fontFamily="monospace" fontSize="9">
-                03 MEDUSA
-              </text>
-              <text x="636" y="328" fill="#f1efe9" stroke="none" fontFamily="monospace" fontSize="8">
-                EXPLAINER
-              </text>
+              <rect x="644" y="284" width="104" height="78" rx="5" fill="#261519" stroke="#b3262d" strokeWidth="2" />
+              <text x="656" y="308" fill="#df575c" stroke="none" fontFamily="monospace" fontSize="9">03 MEDUSA</text>
+              <text x="656" y="328" fill="#f1efe9" stroke="none" fontFamily="monospace" fontSize="8">EXPLAINER</text>
 
-              {/* Keyboard sitting in front of monitor */}
-              <polygon
-                points="426,458 694,458 712,506 408,506"
-                fill="#2c3140"
-              />
-              <line x1="436" y1="472" x2="684" y2="472" stroke="#485068" strokeWidth="4" strokeDasharray="14 6" />
-              <line x1="430" y1="488" x2="690" y2="488" stroke="#485068" strokeWidth="4" strokeDasharray="16 6" />
+              {/* Keyboard + Mouse */}
+              <polygon points="446,460 704,460 722,508 428,508" fill="#2c3140" />
+              <line x1="456" y1="474" x2="694" y2="474" stroke="#485068" strokeWidth="4" strokeDasharray="14 6" />
+              <line x1="450" y1="490" x2="700" y2="490" stroke="#485068" strokeWidth="4" strokeDasharray="16 6" />
+              <ellipse cx="776" cy="488" rx="22" ry="30" fill="#2c3140" />
+              <line x1="776" y1="458" x2="776" y2="480" stroke="#111218" strokeWidth="3" />
             </g>
 
-            {/* 3. CLICKABLE STICKY NOTE ON MONITOR SIDE (Protection Checklist Progress) */}
+            {/* 3. CLICKABLE STICKY NOTE ON MONITOR SIDE */}
             <g
               onClick={() => {
                 playUiSound("open", soundEnabled);
@@ -353,60 +348,27 @@ export function PovDeskScene({
               }}
               onMouseEnter={() => {
                 playUiSound("hover", soundEnabled);
-                setHoveredItem("Sticky Note — Safety Tips Progress");
+                setHoveredItem("Sticky Note — Protection Tips Checklist");
               }}
               onMouseLeave={() => setHoveredItem(null)}
-              className="cursor-pointer transition-transform duration-200 hover:scale-105"
-              style={{ transformOrigin: "792px 270px" }}
+              className="cursor-pointer"
               stroke="#111218"
               strokeWidth="3.5"
               strokeLinejoin="round"
             >
-              <rect
-                x="744"
-                y="218"
-                width="98"
-                height="98"
-                transform="rotate(4 792 267)"
-                fill="#f5d76e"
-              />
-              <text
-                x="756"
-                y="246"
-                transform="rotate(4 792 267)"
-                fill="#b3262d"
-                stroke="none"
-                fontFamily="monospace"
-                fontSize="10"
-                fontWeight="700"
-              >
+              <rect x="768" y="218" width="98" height="98" transform="rotate(4 816 267)" fill="#f5d76e" />
+              <text x="780" y="246" transform="rotate(4 816 267)" fill="#b3262d" stroke="none" fontFamily="monospace" fontSize="10" fontWeight="700">
                 TO-DO SAFE
               </text>
-              <text
-                x="756"
-                y="272"
-                transform="rotate(4 792 267)"
-                fill="#111218"
-                stroke="none"
-                fontFamily="var(--font-bebas-neue), sans-serif"
-                fontSize="26"
-              >
+              <text x="780" y="272" transform="rotate(4 816 267)" fill="#111218" stroke="none" fontFamily="var(--font-bebas-neue), sans-serif" fontSize="26">
                 {checkedTipsCount} / {PROTECTION_TIPS.length} DONE
               </text>
-              <text
-                x="756"
-                y="296"
-                transform="rotate(4 792 267)"
-                fill="#111218"
-                stroke="none"
-                fontFamily="monospace"
-                fontSize="8.5"
-              >
+              <text x="780" y="296" transform="rotate(4 816 267)" fill="#111218" stroke="none" fontFamily="monospace" fontSize="8.5">
                 CLICK TO OPEN
               </text>
             </g>
 
-            {/* 4. CLICKABLE NEWSPAPER ON LEFT OF DESK (Opens 4-Page Broadsheet!) */}
+            {/* 4. CLICKABLE NEWSPAPER ON LEFT OF DESK (vintage broadsheet style) */}
             <g
               onClick={() => {
                 playUiSound("paper", soundEnabled);
@@ -414,7 +376,7 @@ export function PovDeskScene({
               }}
               onMouseEnter={() => {
                 playUiSound("hover", soundEnabled);
-                setHoveredItem("Click Newspaper — Read The Medusa Attack & Flip Pages");
+                setHoveredItem("Click Newspaper — Unfold The Public Record (4 Pages)");
               }}
               onMouseLeave={() => setHoveredItem(null)}
               className="cursor-pointer transition-transform duration-300 hover:-translate-y-2"
@@ -422,22 +384,12 @@ export function PovDeskScene({
               strokeWidth="4"
               strokeLinejoin="round"
             >
-              {/* Newspaper drop shadow */}
-              <polygon
-                points="116,466 368,452 384,598 92,612"
-                fill="rgba(0,0,0,0.32)"
-                stroke="none"
-              />
-              {/* Folded Broadsheet Newspaper */}
-              <polygon
-                points="112,456 364,442 380,588 88,602"
-                fill="#ece7dc"
-              />
-              {/* Masthead & Red Banner */}
+              <polygon points="104,468 356,454 372,600 80,614" fill="rgba(0,0,0,0.34)" stroke="none" />
+              <polygon points="100,458 352,444 368,590 76,604" fill="#e8e2d5" />
               <text
-                x="130"
-                y="482"
-                transform="rotate(-3 230 520)"
+                x="118"
+                y="484"
+                transform="rotate(-3 220 520)"
                 fill="#141312"
                 stroke="none"
                 fontFamily="var(--font-playfair-display), serif"
@@ -446,56 +398,144 @@ export function PovDeskScene({
               >
                 THE PUBLIC RECORD
               </text>
-              <rect
-                x="126"
-                y="490"
-                width="216"
-                height="24"
-                transform="rotate(-3 230 520)"
-                fill="#b3262d"
-                stroke="none"
-              />
+              <line x1="112" y1="494" x2="332" y2="482" stroke="#141312" strokeWidth="2.5" />
+              <rect x="114" y="498" width="214" height="22" transform="rotate(-3 220 520)" fill="#141312" stroke="none" />
               <text
-                x="134"
-                y="507"
-                transform="rotate(-3 230 520)"
-                fill="#ece7dc"
+                x="122"
+                y="514"
+                transform="rotate(-3 220 520)"
+                fill="#e8e2d5"
                 stroke="none"
                 fontFamily="var(--font-bebas-neue), sans-serif"
-                fontSize="19"
+                fontSize="18"
                 letterSpacing="1.2"
               >
-                MEDUSA ATTACKS PHILHEALTH
+                MEDUSA STRIKES PHILHEALTH
               </text>
-              {/* Newspaper column lines */}
-              <g
-                transform="rotate(-3 230 520)"
-                stroke="#141312"
-                strokeOpacity="0.35"
-                strokeWidth="3"
-              >
-                <line x1="126" y1="530" x2="225" y2="530" />
-                <line x1="126" y1="542" x2="215" y2="542" />
-                <line x1="126" y1="554" x2="220" y2="554" />
-                <line x1="240" y1="530" x2="338" y2="530" />
-                <line x1="240" y1="542" x2="328" y2="542" />
-                <line x1="240" y1="554" x2="318" y2="554" />
+              <rect x="236" y="528" width="84" height="44" transform="rotate(-3 220 520)" fill="#8c8880" stroke="#141312" strokeWidth="1.5" />
+              <g transform="rotate(-3 220 520)" stroke="#141312" strokeOpacity="0.4" strokeWidth="2.5">
+                <line x1="116" y1="536" x2="220" y2="536" />
+                <line x1="116" y1="548" x2="210" y2="548" />
+                <line x1="116" y1="560" x2="216" y2="560" />
               </g>
-              <text
-                x="126"
-                y="578"
-                transform="rotate(-3 230 520)"
-                fill="#b3262d"
-                stroke="none"
-                fontFamily="monospace"
-                fontSize="10"
-                fontWeight="700"
-              >
-                CLICK TO UNFOLD (4 PAGES) →
+              <text x="116" y="582" transform="rotate(-3 220 520)" fill="#b3262d" stroke="none" fontFamily="monospace" fontSize="10" fontWeight="700">
+                CLICK TO READ PAPER →
               </text>
             </g>
 
-            {/* 5. CLICKABLE STEAMING COFFEE MUG (Right of Desk) */}
+            {/* 5. NEW! CLICKABLE SMARTPHONE WITH PULSING RED NOTIFICATION BADGE */}
+            <g
+              onClick={() => {
+                playUiSound("open", soundEnabled);
+                onOpenPhone();
+              }}
+              onMouseEnter={() => {
+                playUiSound("hover", soundEnabled);
+                setHoveredItem(
+                  phoneHandled
+                    ? "Smartphone — Review Phishing SMS Simulation"
+                    : "NEW SMS ALERT! Click Phone to Inspect Suspicious Message",
+                );
+              }}
+              onMouseLeave={() => setHoveredItem(null)}
+              className="cursor-pointer transition-transform duration-200 hover:-translate-y-2"
+              stroke="#111218"
+              strokeWidth="4"
+              strokeLinejoin="round"
+            >
+              {/* Phone drop shadow */}
+              <rect
+                x="874"
+                y="452"
+                width="82"
+                height="132"
+                rx="14"
+                transform="rotate(8 915 518)"
+                fill="rgba(0,0,0,0.35)"
+                stroke="none"
+              />
+              {/* Phone Body */}
+              <rect
+                x="868"
+                y="444"
+                width="82"
+                height="132"
+                rx="14"
+                transform="rotate(8 909 510)"
+                fill="#1f2330"
+              />
+              {/* Phone Glowing Screen */}
+              <rect
+                x="875"
+                y="454"
+                width="68"
+                height="110"
+                rx="8"
+                transform="rotate(8 909 510)"
+                fill={phoneHandled ? "#13241b" : "#251419"}
+                strokeWidth="2.5"
+              />
+              {/* Incoming Message Preview on Phone Screen */}
+              <rect
+                x="882"
+                y="474"
+                width="54"
+                height="34"
+                rx="5"
+                transform="rotate(8 909 510)"
+                fill="#f4f0e6"
+                strokeWidth="2"
+              />
+              <text
+                x="887"
+                y="489"
+                transform="rotate(8 909 510)"
+                fill="#b3262d"
+                stroke="none"
+                fontFamily="monospace"
+                fontSize="8"
+                fontWeight="700"
+              >
+                {phoneHandled ? "SAFE ✓" : "URGENT!"}
+              </text>
+              <text
+                x="887"
+                y="501"
+                transform="rotate(8 909 510)"
+                fill="#111218"
+                stroke="none"
+                fontFamily="monospace"
+                fontSize="7"
+              >
+                {phoneHandled ? "BLOCKED" : "1 NEW SMS"}
+              </text>
+
+              {/* Pulsing Red Notification Badge (or Green Check when handled) */}
+              <g className={!phoneHandled ? "animate-pulse-dot" : ""}>
+                <circle
+                  cx="952"
+                  cy="444"
+                  r="16"
+                  fill={phoneHandled ? "#4ea86d" : "#df575c"}
+                  stroke="#111218"
+                  strokeWidth="3"
+                />
+                <text
+                  x="952"
+                  y="449"
+                  textAnchor="middle"
+                  fill="#f4f0e6"
+                  stroke="none"
+                  fontFamily="monospace"
+                  fontSize="13"
+                  fontWeight="700"
+                >
+                  {phoneHandled ? "✓" : "1"}
+                </text>
+              </g>
+            </g>
+
+            {/* 6. CLICKABLE STEAMING COFFEE MUG (Far Right) */}
             <g
               onClick={() => {
                 playUiSound("check", soundEnabled);
@@ -509,57 +549,30 @@ export function PovDeskScene({
               strokeWidth="4"
               strokeLinejoin="round"
             >
-              {/* Steam wisps */}
-              <path
-                d="M 885 452 Q 876 436 888 422"
-                fill="none"
-                stroke="#f4f0e6"
-                strokeOpacity="0.5"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 906 446 Q 915 430 903 416"
-                fill="none"
-                stroke="#f4f0e6"
-                strokeOpacity="0.4"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-              {/* Mug handle & body */}
-              <path
-                d="M 936 484 Q 962 484 962 508 Q 962 532 936 532"
-                fill="none"
-                stroke="#d6cfc2"
-                strokeWidth="12"
-              />
-              <path
-                d="M 936 484 Q 962 484 962 508 Q 962 532 936 532"
-                fill="none"
-                stroke="#111218"
-                strokeWidth="4"
-              />
-              <rect x="862" y="468" width="76" height="82" rx="10" fill="#ece7dc" />
-              <ellipse cx="900" cy="472" rx="38" ry="10" fill="#4f3322" />
-              {/* Tiny crimson shield emblem on mug */}
-              <circle cx="900" cy="512" r="12" fill="#b3262d" strokeWidth="2.5" />
+              <path d="M 1030 456 Q 1022 440 1034 426" fill="none" stroke="#f4f0e6" strokeOpacity="0.5" strokeWidth="3" strokeLinecap="round" />
+              <path d="M 1050 450 Q 1058 434 1046 420" fill="none" stroke="#f4f0e6" strokeOpacity="0.4" strokeWidth="3" strokeLinecap="round" />
+              <path d="M 1078 488 Q 1102 488 1102 512 Q 1102 536 1078 536" fill="none" stroke="#d6cfc2" strokeWidth="11" />
+              <path d="M 1078 488 Q 1102 488 1102 512 Q 1102 536 1078 536" fill="none" stroke="#111218" strokeWidth="4" />
+              <rect x="1008" y="472" width="72" height="78" rx="10" fill="#ece7dc" />
+              <ellipse cx="1044" cy="476" rx="36" ry="9" fill="#4f3322" />
+              <circle cx="1044" cy="514" r="11" fill="#b3262d" strokeWidth="2.5" />
             </g>
           </svg>
         </div>
       </motion.div>
 
-      {/* Bottom Interactive Dock Hints (clean, minimal, clickable shortcuts for mobile & desktop) */}
-      <div className="relative z-20 flex flex-wrap items-center justify-center gap-3 px-4 pb-5">
+      {/* Bottom Interactive Dock Hints */}
+      <div className="relative z-20 flex flex-wrap items-center justify-center gap-2.5 px-4 pb-5">
         <button
           type="button"
           onClick={() => {
             playUiSound("paper", soundEnabled);
             onOpenNewspaper();
           }}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#111218] bg-[#ece7dc] px-4 py-2 font-mono text-[11px] font-semibold tracking-[1.2px] text-[#111218] shadow-md transition-transform hover:scale-105"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#111218] bg-[#e8e2d5] px-4 py-2 font-mono text-[11px] font-semibold tracking-[1.2px] text-[#111218] shadow-md transition-transform hover:scale-105"
         >
           <Newspaper className="size-3.5 text-[#b3262d]" />
-          <span>READ NEWSPAPER</span>
+          <span>NEWSPAPER</span>
         </button>
 
         <button
@@ -571,14 +584,26 @@ export function PovDeskScene({
           className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#111218] bg-[#b3262d] px-4 py-2 font-mono text-[11px] font-semibold tracking-[1.2px] text-[#f4f0e6] shadow-md transition-transform hover:scale-105"
         >
           <Monitor className="size-3.5" />
-          <span>OPEN PC BROWSER (PROTECTION TIPS)</span>
+          <span>PC BROWSER (PROTECTION)</span>
         </button>
 
-        <span className="hidden items-center gap-1.5 rounded-full border border-border-subtle/70 bg-bg-primary/70 px-3.5 py-2 font-mono text-[10px] tracking-[1.2px] text-text-secondary md:inline-flex">
+        <button
+          type="button"
+          onClick={() => {
+            playUiSound("open", soundEnabled);
+            onOpenPhone();
+          }}
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#111218] bg-[#1f2435] px-4 py-2 font-mono text-[11px] font-semibold tracking-[1.2px] text-[#f4f0e6] shadow-md transition-transform hover:scale-105"
+        >
+          <Smartphone className="size-3.5 text-[#df575c]" />
+          <span>{phoneHandled ? "PHONE (CHECKED ✓)" : "PHONE (1 NEW SMS!)"}</span>
+        </button>
+
+        <span className="hidden items-center gap-1.5 rounded-full border border-border-subtle/70 bg-bg-primary/70 px-3.5 py-2 font-mono text-[10px] tracking-[1.2px] text-text-secondary lg:inline-flex">
           <ShieldCheck className="size-3.5 text-[#4ea86d]" />
           <span>
             {hoveredItem ??
-              `SAFE HABITS CHECKED: ${checkedTipsCount} / ${PROTECTION_TIPS.length}`}
+              `SAFE HABITS: ${checkedTipsCount} / ${PROTECTION_TIPS.length}`}
           </span>
         </span>
       </div>

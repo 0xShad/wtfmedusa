@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { playUiSound } from "@/lib/sound";
 
@@ -11,67 +11,178 @@ type ExteriorHouseSceneProps = {
   onEnterHouse: () => void;
 };
 
+/**
+ * Walkable neighborhood road + streetlights + cozy study house (inspired by homepage.png).
+ * Supports BOTH mouse wheel scrolling AND WASD / Arrow keys to walk the student down the road
+ * to the glowing OPEN doors, then click OPEN (or press E/Enter near the door) to zoom inside.
+ */
 export function ExteriorHouseScene({
   isNight,
   isZoomingIn,
   soundEnabled,
   onEnterHouse,
 }: ExteriorHouseSceneProps) {
-  const [bubbleText, setBubbleText] = useState<string | null>(null);
+  // World position 0..100 (0 = start of road on left, ~66 = right in front of the OPEN door)
+  const [pos, setPos] = useState(14);
+  const [facingLeft, setFacingLeft] = useState(false);
+  const [isMoving, setIsMoving] = useState(false);
+  const [walkPhase, setWalkPhase] = useState(0);
+  const [bubbleText, setBubbleText] = useState<string | null>(
+    "Scroll or press A / D to walk down the road!",
+  );
   const [mailboxWiggle, setMailboxWiggle] = useState(false);
+
+  const keysRef = useRef<{ left: boolean; right: boolean }>({
+    left: false,
+    right: false,
+  });
+  const stopWheelTimer = useRef<number | null>(null);
+  const posRef = useRef(pos);
+
+  useEffect(() => {
+    posRef.current = pos;
+  }, [pos]);
+
+  const isNearDoor = pos >= 52 && pos <= 78;
+
+  // WASD + Arrow keys continuous smooth walking loop + Enter/E to open door
+  useEffect(() => {
+    if (isZoomingIn) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      if (k === "d" || k === "arrowright" || k === "w" || k === "arrowup") {
+        keysRef.current.right = true;
+      } else if (
+        k === "a" ||
+        k === "arrowleft" ||
+        k === "s" ||
+        k === "arrowdown"
+      ) {
+        keysRef.current.left = true;
+      } else if ((k === "e" || k === "enter") && posRef.current >= 46) {
+        playUiSound("open", soundEnabled);
+        onEnterHouse();
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      if (k === "d" || k === "arrowright" || k === "w" || k === "arrowup") {
+        keysRef.current.right = false;
+      } else if (
+        k === "a" ||
+        k === "arrowleft" ||
+        k === "s" ||
+        k === "arrowdown"
+      ) {
+        keysRef.current.left = false;
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const delta = (e.deltaY + e.deltaX) * 0.032;
+      if (Math.abs(delta) < 0.05) return;
+
+      setFacingLeft(delta < 0);
+      setIsMoving(true);
+      setWalkPhase((p) => p + Math.abs(delta) * 0.55);
+      setPos((prev) => Math.max(4, Math.min(92, prev + delta)));
+      setBubbleText(null);
+
+      if (stopWheelTimer.current) window.clearTimeout(stopWheelTimer.current);
+      stopWheelTimer.current = window.setTimeout(() => {
+        setIsMoving(false);
+      }, 150);
+    };
+
+    let rafId = 0;
+    const tick = () => {
+      const { left, right } = keysRef.current;
+      if (left || right) {
+        const dir = right ? 1 : -1;
+        setFacingLeft(dir < 0);
+        setIsMoving(true);
+        setWalkPhase((p) => p + 0.24);
+        setPos((prev) => Math.max(4, Math.min(92, prev + dir * 0.55)));
+        setBubbleText(null);
+      } else if (!stopWheelTimer.current) {
+        setIsMoving(false);
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("wheel", onWheel, { passive: false });
+    rafId = window.requestAnimationFrame(tick);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("wheel", onWheel);
+      window.cancelAnimationFrame(rafId);
+      if (stopWheelTimer.current) window.clearTimeout(stopWheelTimer.current);
+    };
+  }, [isZoomingIn, onEnterHouse, soundEnabled]);
 
   const showBubble = (text: string) => {
     playUiSound("hover", soundEnabled);
     setBubbleText(text);
   };
 
+  // World is 2200px wide in SVG coordinates; camera follows the character smoothly!
+  const charWorldX = 180 + (pos / 100) * 1650; // 180..1830 (House door is at x=1290)
+  const cameraPanX = -Math.max(0, Math.min(54, (pos - 22) * 0.85)); // smooth horizontal camera pan %
+
+  const legSwing = isMoving ? Math.sin(walkPhase) * 18 : 0;
+  const walkBob = isMoving ? Math.abs(Math.sin(walkPhase)) * -4 : 0;
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 1.04 }}
       animate={
-        isZoomingIn
-          ? { opacity: 0, scale: 4.4 }
-          : { opacity: 1, scale: 1 }
+        isZoomingIn ? { opacity: 0, scale: 4.4 } : { opacity: 1, scale: 1 }
       }
       transition={
         isZoomingIn
           ? { duration: 0.85, ease: [0.65, 0, 0.35, 1] }
           : { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
       }
-      style={{ transformOrigin: "45% 63%" }}
+      style={{ transformOrigin: "54% 62%" }}
       className="relative flex h-screen w-screen flex-col justify-end overflow-hidden select-none"
     >
-      {/* Sky Background (Night vs Dusk/Day) */}
+      {/* Sky Background */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 transition-colors duration-700"
         style={{
           background: isNight
-            ? "linear-gradient(180deg, #0b122b 0%, #111c3d 65%, #172347 100%)"
-            : "linear-gradient(180deg, #4b6d9b 0%, #7d9ec4 58%, #d4b89c 100%)",
+            ? "linear-gradient(180deg, #0a1026 0%, #111c3d 62%, #192549 100%)"
+            : "linear-gradient(180deg, #4b6d9b 0%, #7d9ec4 56%, #d4b89c 100%)",
         }}
       />
 
-      {/* Twinkling Stars (Night) */}
+      {/* Twinkling Night Stars */}
       {isNight ? (
         <svg
           aria-hidden="true"
-          viewBox="0 0 1200 500"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[65%] w-full opacity-75"
+          viewBox="0 0 1200 420"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[58%] w-full opacity-80"
         >
           {[
-            [90, 70, 2],
-            [180, 140, 1.5],
-            [270, 55, 2.2],
-            [380, 110, 1.6],
-            [520, 65, 2],
-            [680, 95, 1.5],
-            [820, 50, 2.3],
-            [930, 125, 1.7],
-            [1060, 75, 2],
-            [1140, 150, 1.5],
-            [440, 185, 1.4],
-            [750, 165, 1.6],
+            [80, 65, 2],
+            [170, 130, 1.5],
+            [290, 50, 2.2],
+            [420, 105, 1.6],
+            [560, 60, 2],
+            [710, 90, 1.6],
+            [860, 55, 2.3],
+            [980, 120, 1.8],
+            [1100, 70, 2],
+            [630, 160, 1.5],
+            [350, 175, 1.4],
           ].map(([cx, cy, r], i) => (
             <circle
               key={i}
@@ -85,43 +196,154 @@ export function ExteriorHouseScene({
         </svg>
       ) : null}
 
-      {/* Main Centered Illustrated House & Street Canvas */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1160px] flex-1 items-end justify-center px-4">
-        <div className="relative w-full max-w-[920px]">
-          {/* Interactive Speech Bubble above the student or props */}
-          {bubbleText && !isZoomingIn ? (
-            <motion.div
-              key={bubbleText}
-              initial={{ opacity: 0, y: 8, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              className="pointer-events-none absolute bottom-[34%] left-[52%] z-30 max-w-[230px] -translate-x-1/2 rounded-xl border-[2.5px] border-[#111218] bg-[#f4f0e6] px-3.5 py-2 text-center font-mono text-[11px] font-medium text-[#111218] shadow-lg"
-            >
-              {bubbleText}
-            </motion.div>
-          ) : null}
+      {/* Wide Scrollable / Walkable Neighborhood Street & House SVG */}
+      <div
+        className="relative z-10 h-[86vh] w-[210vw] min-w-[1800px] will-change-transform transition-transform duration-150 ease-out"
+        style={{ transform: `translate3d(${cameraPanX}%, 0, 0)` }}
+      >
+        <svg
+          viewBox="0 0 2200 660"
+          preserveAspectRatio="xMinYMax slice"
+          className="block size-full"
+          role="img"
+          aria-label="Walkable dusk neighborhood road with streetlamps and the After the Breach study house"
+        >
+          <defs>
+            <linearGradient id="roadLampCone" x1="0.5" y1="0" x2="0.5" y2="1">
+              <stop offset="0%" stopColor="#ffe184" stopOpacity="0.42" />
+              <stop offset="100%" stopColor="#ffe184" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="porchGlow2" x1="0.5" y1="0" x2="0.5" y2="1">
+              <stop offset="0%" stopColor="#f5c95d" stopOpacity="0.58" />
+              <stop offset="100%" stopColor="#f5c95d" stopOpacity="0" />
+            </linearGradient>
+          </defs>
 
-          {/* Full Bold-Outlined 2D Storybook House SVG (inspired by homepage.png) */}
-          <svg
-            viewBox="0 0 960 540"
-            className="block h-auto w-full drop-shadow-[0_18px_40px_rgba(0,0,0,0.45)]"
-            role="img"
-            aria-label="Cozy illustrated study house at night with glowing OPEN doors and a student standing outside"
-          >
-            {/* Sidewalk Base */}
-            <rect x="0" y="458" width="960" height="82" fill="#636b7d" />
+          {/* Distant Neighborhood Silhouettes along the road */}
+          <g fill={isNight ? "#0f1730" : "#5e7594"} opacity="0.8">
+            <rect x="30" y="290" width="210" height="210" />
+            <rect x="270" y="250" width="240" height="250" />
+            <rect x="560" y="300" width="220" height="200" />
+            <rect x="1710" y="260" width="230" height="240" />
+            <rect x="1970" y="295" width="210" height="205" />
+          </g>
+
+          {/* Sidewalk + Multi-Lane Asphalt Road with Dashed Lines */}
+          <g>
+            {/* Upper Sidewalk */}
+            <rect x="0" y="472" width="2200" height="58" fill="#687082" />
             <line
               x1="0"
-              y1="458"
-              x2="960"
-              y2="458"
+              y1="472"
+              x2="2200"
+              y2="472"
               stroke="#111218"
               strokeWidth="4"
             />
+            {/* Sidewalk Curb */}
+            <rect x="0" y="530" width="2200" height="12" fill="#4f5666" />
+            <line
+              x1="0"
+              y1="530"
+              x2="2200"
+              y2="530"
+              stroke="#111218"
+              strokeWidth="3.5"
+            />
+            {/* Main Asphalt Road */}
+            <rect x="0" y="542" width="2200" height="118" fill="#232630" />
+            <line
+              x1="0"
+              y1="542"
+              x2="2200"
+              y2="542"
+              stroke="#111218"
+              strokeWidth="4"
+            />
+            {/* Dashed Yellow Center Road Markings */}
+            <line
+              x1="20"
+              y1="600"
+              x2="2180"
+              y2="600"
+              stroke="#d5a34a"
+              strokeWidth="6"
+              strokeDasharray="58 46"
+              opacity="0.85"
+            />
+            {/* Crosswalk near the house */}
+            {[552, 568, 584, 616, 632].map((cy) => (
+              <rect
+                key={cy}
+                x="1195"
+                y={cy}
+                width="95"
+                height="9"
+                fill="#e2ddd2"
+                opacity="0.65"
+              />
+            ))}
+          </g>
 
-            {/* Rooftop Railing & Potted Plants */}
+          {/* Street Trees & Bench along the early road */}
+          <g stroke="#111218" strokeWidth="3.5" strokeLinejoin="round">
+            {/* Tree 1 */}
+            <rect x="132" y="390" width="18" height="84" fill="#63422a" />
+            <circle cx="141" cy="365" r="42" fill="#2c633b" />
+            <circle cx="115" cy="382" r="28" fill="#357a47" />
+            <circle cx="168" cy="380" r="28" fill="#2c633b" />
+
+            {/* Wooden Park Bench */}
+            <rect x="440" y="438" width="96" height="14" rx="2" fill="#8c5a38" />
+            <rect x="436" y="454" width="104" height="10" rx="2" fill="#73482b" />
+            <line x1="452" y1="464" x2="452" y2="484" strokeWidth="5" />
+            <line x1="524" y1="464" x2="524" y2="484" strokeWidth="5" />
+
+            {/* Tree 2 */}
+            <rect x="665" y="392" width="18" height="82" fill="#63422a" />
+            <circle cx="674" cy="366" r="40" fill="#2c633b" />
+            <circle cx="698" cy="382" r="26" fill="#357a47" />
+          </g>
+
+          {/* MULTIPLE GLOWING STREETLAMPS ALONG THE ROAD */}
+          {[260, 610, 910, 1680, 1980].map((lx) => (
+            <g key={lx}>
+              {isNight ? (
+                <polygon
+                  points={`${lx - 14},236 ${lx - 135},550 ${lx + 135},550 ${lx + 14},236`}
+                  fill="url(#roadLampCone)"
+                />
+              ) : null}
+              <g stroke="#111218" strokeWidth="3.5" strokeLinejoin="round">
+                <rect x={lx - 6} y="232" width="12" height="244" fill="#383e4f" />
+                <rect x={lx - 16} y="466" width="32" height="12" fill="#282d3a" />
+                <path
+                  d={`M ${lx - 26} 234 Q ${lx} 206 ${lx + 26} 234 Z`}
+                  fill="#46a3bf"
+                />
+                <circle
+                  cx={lx}
+                  cy="236"
+                  r="8"
+                  fill={isNight ? "#ffe285" : "#d9e2ec"}
+                />
+              </g>
+            </g>
+          ))}
+
+          {/* COZY STUDY HOUSE (homepage.png silhouette at x = 860..1720) */}
+          <g transform="translate(860, 14)">
+            {/* Rooftop Railing & Planter */}
             <g stroke="#111218" strokeWidth="3">
-              <line x1="212" y1="118" x2="672" y2="118" stroke="#9aa3b4" strokeWidth="4" />
-              {[230, 260, 290, 320, 350, 380, 410, 440, 470, 500, 530, 560, 590, 620, 650].map(
+              <line
+                x1="212"
+                y1="118"
+                x2="672"
+                y2="118"
+                stroke="#9aa3b4"
+                strokeWidth="4"
+              />
+              {[235, 270, 305, 340, 375, 410, 445, 480, 515, 550, 585, 620, 655].map(
                 (rx) => (
                   <line
                     key={rx}
@@ -134,12 +356,11 @@ export function ExteriorHouseScene({
                   />
                 ),
               )}
-              {/* Rooftop planter box + bushes */}
               <rect x="546" y="122" width="108" height="22" fill="#8f4c36" />
-              <circle cx="566" cy="116" r="14" fill="#2e6b3e" />
-              <circle cx="590" cy="108" r="17" fill="#357a47" />
-              <circle cx="615" cy="113" r="15" fill="#2e6b3e" />
-              <circle cx="636" cy="117" r="13" fill="#357a47" />
+              <circle cx="568" cy="115" r="14" fill="#2e6b3e" />
+              <circle cx="592" cy="108" r="17" fill="#357a47" />
+              <circle cx="618" cy="113" r="15" fill="#2e6b3e" />
+              <circle cx="638" cy="117" r="13" fill="#357a47" />
             </g>
 
             {/* Main Roof */}
@@ -150,15 +371,13 @@ export function ExteriorHouseScene({
               strokeWidth="4"
               strokeLinejoin="round"
             />
-            {/* Roof shingle lines */}
             <g stroke="#1f537d" strokeWidth="3" strokeLinecap="round">
               <line x1="215" y1="175" x2="260" y2="175" />
               <line x1="590" y1="168" x2="650" y2="168" />
               <line x1="615" y1="196" x2="682" y2="196" />
-              <line x1="200" y1="205" x2="250" y2="205" />
             </g>
 
-            {/* Left Dormer Window */}
+            {/* Left Dormer */}
             <g stroke="#111218" strokeWidth="3.5" strokeLinejoin="round">
               <polygon points="215,172 268,128 321,172" fill="#c5ccd6" />
               <rect x="228" y="168" width="80" height="44" fill="#b4bcc8" />
@@ -166,7 +385,7 @@ export function ExteriorHouseScene({
               <rect x="272" y="178" width="22" height="22" fill="#637082" />
             </g>
 
-            {/* Main House Walls */}
+            {/* Walls */}
             <rect
               x="166"
               y="232"
@@ -177,25 +396,13 @@ export function ExteriorHouseScene({
               strokeWidth="4"
             />
 
-            {/* Left Shop Window + Striped Awning */}
+            {/* Left Window + Striped Awning */}
             <g stroke="#111218" strokeWidth="3.5" strokeLinejoin="round">
-              <rect x="196" y="294" width="114" height="86" fill="#2c3548" />
-              {/* Warm interior glow inside left window */}
-              <rect
-                x="202"
-                y="300"
-                width="102"
-                height="74"
-                fill={isNight ? "#4a5366" : "#7e8ea8"}
-                stroke="none"
-              />
-              {/* Little newspaper & plant silhouette on windowsill */}
+              <rect x="196" y="294" width="114" height="86" fill="#4a5366" />
               <rect x="218" y="340" width="26" height="32" fill="#ece7dc" strokeWidth="2.5" />
               <rect x="222" y="346" width="18" height="4" fill="#b3262d" stroke="none" />
               <circle cx="276" cy="348" r="14" fill="#2e6b3e" strokeWidth="2.5" />
               <rect x="268" y="358" width="16" height="14" fill="#8f4c36" strokeWidth="2.5" />
-
-              {/* Awning */}
               <polygon points="184,296 322,296 308,266 198,266" fill="#c9a54c" />
               <polygon points="212,296 238,296 234,266 216,266" fill="#465678" />
               <polygon points="264,296 290,296 286,266 268,266" fill="#465678" />
@@ -205,41 +412,25 @@ export function ExteriorHouseScene({
             <g stroke="#111218" strokeWidth="3.5" strokeLinejoin="round">
               <rect x="572" y="286" width="116" height="94" fill="#7c8a9e" />
               <line x1="630" y1="286" x2="630" y2="380" />
-              {/* Diagonal glass shine */}
-              <line x1="586" y1="306" x2="606" y2="326" stroke="#c5d0df" strokeWidth="3" />
-              <line x1="646" y1="312" x2="668" y2="334" stroke="#c5d0df" strokeWidth="3" />
             </g>
 
-            {/* Center Gable Entryway */}
+            {/* Center Gable */}
             <g stroke="#111218" strokeWidth="4" strokeLinejoin="round">
               <polygon points="304,234 442,130 580,234" fill="#c8cfd9" />
-              <polygon
-                points="290,236 442,120 594,236 576,246 442,144 308,246"
-                fill="#c8cfd9"
-              />
               <rect x="334" y="232" width="216" height="226" fill="#bcc4d1" />
             </g>
 
-            {/* Warm Porch Lamp Glow Cone */}
+            {/* Porch Glow */}
             <polygon
               points="430,194 344,330 540,330 454,194"
-              fill="url(#porchGlow)"
+              fill="url(#porchGlow2)"
               opacity={isNight ? 0.9 : 0.35}
             />
-            <defs>
-              <linearGradient id="porchGlow" x1="0.5" y1="0" x2="0.5" y2="1">
-                <stop offset="0%" stopColor="#f5c95d" stopOpacity="0.55" />
-                <stop offset="100%" stopColor="#f5c95d" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-
-            {/* Porch Lamp Fixture */}
             <g stroke="#111218" strokeWidth="3.5">
               <path d="M 424 196 Q 442 168 460 196 Z" fill="#46a3bf" />
               <circle cx="442" cy="198" r="7" fill="#ffe285" />
             </g>
 
-            {/* Glowing House Sign ("AFTER THE BREACH") */}
             <text
               x="442"
               y="246"
@@ -254,18 +445,15 @@ export function ExteriorHouseScene({
               AFTER THE BREACH
             </text>
 
-            {/* CLICKABLE GLOWING DOUBLE DOORS + SWINGING "OPEN" SIGN */}
+            {/* CLICKABLE GLOWING DOUBLE DOORS + OPEN SIGN */}
             <g
               onClick={() => {
                 playUiSound("open", soundEnabled);
                 onEnterHouse();
               }}
-              onMouseEnter={() =>
-                showBubble("Click OPEN to step inside the study!")
-              }
+              onMouseEnter={() => showBubble("Click OPEN to step inside!")}
               className="group cursor-pointer"
             >
-              {/* Door frame */}
               <rect
                 x="366"
                 y="264"
@@ -275,16 +463,7 @@ export function ExteriorHouseScene({
                 stroke="#111218"
                 strokeWidth="4"
               />
-              {/* Center split */}
-              <line
-                x1="442"
-                y1="264"
-                x2="442"
-                y2="458"
-                stroke="#111218"
-                strokeWidth="4"
-              />
-              {/* Warm glowing door glass panes */}
+              <line x1="442" y1="264" x2="442" y2="458" stroke="#111218" strokeWidth="4" />
               <rect
                 x="380"
                 y="280"
@@ -293,7 +472,6 @@ export function ExteriorHouseScene({
                 fill="#f6d573"
                 stroke="#111218"
                 strokeWidth="3.5"
-                className="transition-opacity duration-200 group-hover:opacity-90"
               />
               <rect
                 x="456"
@@ -303,13 +481,11 @@ export function ExteriorHouseScene({
                 fill="#f6d573"
                 stroke="#111218"
                 strokeWidth="3.5"
-                className="transition-opacity duration-200 group-hover:opacity-90"
               />
-              {/* Door handles */}
               <circle cx="432" cy="396" r="4" fill="#111218" />
               <circle cx="452" cy="396" r="4" fill="#111218" />
 
-              {/* Hanging OPEN Sign (exact homepage.png homage!) */}
+              {/* Hanging OPEN sign */}
               <g className="origin-[404px_304px] transition-transform duration-300 group-hover:rotate-3 group-hover:scale-105">
                 <circle cx="404" cy="302" r="4" fill="#b3262d" stroke="#111218" strokeWidth="2" />
                 <line x1="404" y1="306" x2="386" y2="322" stroke="#111218" strokeWidth="2.5" />
@@ -338,24 +514,20 @@ export function ExteriorHouseScene({
               </g>
             </g>
 
-            {/* Left A-Frame Chalkboard Sign (Interactive) */}
+            {/* Left Chalkboard */}
             <g
               onClick={() =>
-                showBubble("MEDUSA FILES (2023) — Verified public record inside.")
+                showBubble("MEDUSA 2023 CASE — Walk to the door and click OPEN!")
               }
               className="cursor-pointer"
               stroke="#111218"
               strokeWidth="3.5"
               strokeLinejoin="round"
             >
-              {/* Bushes behind board */}
               <circle cx="110" cy="444" r="18" fill="#2c633b" />
               <circle cx="136" cy="438" r="22" fill="#357a47" />
-              {/* Board */}
               <polygon points="154,386 220,386 208,462 142,462" fill="#c9a54c" />
               <polygon points="160,394 212,394 202,452 150,452" fill="#1b1c20" />
-              <line x1="220" y1="386" x2="232" y2="462" stroke="#c9a54c" strokeWidth="6" />
-              <line x1="220" y1="386" x2="232" y2="462" stroke="#111218" strokeWidth="3.5" />
               <text
                 x="181"
                 y="422"
@@ -364,7 +536,6 @@ export function ExteriorHouseScene({
                 stroke="none"
                 fontFamily="var(--font-bebas-neue), sans-serif"
                 fontSize="14"
-                letterSpacing="1"
               >
                 MEDUSA
               </text>
@@ -381,11 +552,11 @@ export function ExteriorHouseScene({
               </text>
             </g>
 
-            {/* Right Mailbox with Newspaper sticking out (Interactive) */}
+            {/* Right Mailbox */}
             <g
               onClick={() => {
                 setMailboxWiggle(true);
-                showBubble("Fresh Medusa special edition is already on the desk!");
+                showBubble("Today's Medusa broadsheet is on the desk inside!");
                 window.setTimeout(() => setMailboxWiggle(false), 400);
               }}
               className="cursor-pointer"
@@ -398,96 +569,129 @@ export function ExteriorHouseScene({
               strokeWidth="3.5"
               strokeLinejoin="round"
             >
-              {/* Bushes + tiny fireflies */}
-              <circle cx="710" cy="445" r="20" fill="#2c633b" />
-              <circle cx="745" cy="440" r="25" fill="#357a47" />
-              <circle cx="786" cy="444" r="21" fill="#2c633b" />
-              <circle cx="816" cy="448" r="15" fill="#357a47" />
-              <circle cx="728" cy="436" r="3" fill="#f5c95d" stroke="none" />
-              <circle cx="776" cy="434" r="3" fill="#f5c95d" stroke="none" />
-
-              {/* Post + Mailbox */}
+              <circle cx="715" cy="445" r="20" fill="#2c633b" />
+              <circle cx="748" cy="440" r="24" fill="#357a47" />
+              <circle cx="785" cy="445" r="20" fill="#2c633b" />
               <rect x="740" y="392" width="14" height="66" fill="#6d432e" />
               <path
                 d="M 720 396 L 720 344 Q 720 322 746 322 Q 772 322 772 344 L 772 396 Z"
                 fill="#8f4c36"
               />
-              {/* Folded Newspaper sticking out of slot */}
-              <rect
-                x="728"
-                y="344"
-                width="34"
-                height="16"
-                rx="2"
-                fill="#ece7dc"
-                strokeWidth="2.5"
-              />
+              <rect x="728" y="344" width="34" height="16" rx="2" fill="#ece7dc" strokeWidth="2.5" />
               <rect x="733" y="348" width="18" height="3.5" fill="#b3262d" stroke="none" />
             </g>
+          </g>
 
-            {/* Cute Bold-Outlined Filipino Student Character standing outside (homepage.png style!) */}
+          {/* WALKABLE FILIPINO STUDENT CHARACTER (Scroll or WASD!) */}
+          <g
+            transform={`translate(${charWorldX.toFixed(1)}, ${(492 + walkBob).toFixed(1)})`}
+          >
+            {/* Floating speech bubble above character */}
+            {bubbleText && !isZoomingIn ? (
+              <g transform="translate(0, -172)">
+                <rect
+                  x="-118"
+                  y="-30"
+                  width="236"
+                  height="34"
+                  rx="10"
+                  fill="#f4f0e6"
+                  stroke="#111218"
+                  strokeWidth="2.5"
+                />
+                <text
+                  x="0"
+                  y="-9"
+                  textAnchor="middle"
+                  fill="#111218"
+                  fontFamily="monospace"
+                  fontSize="10"
+                  fontWeight="600"
+                >
+                  {bubbleText.slice(0, 38)}
+                </text>
+              </g>
+            ) : null}
+
+            {/* Character flipped when walking left */}
             <g
-              onClick={() =>
-                showBubble("Click OPEN on the door to check my desk & newspaper!")
-              }
-              className="cursor-pointer"
+              transform={`scale(${facingLeft ? -1 : 1}, 1)`}
               stroke="#111218"
               strokeWidth="3.5"
               strokeLinejoin="round"
             >
-              {/* Ground shadow */}
-              <ellipse cx="534" cy="466" rx="34" ry="7" fill="rgba(0,0,0,0.35)" stroke="none" />
+              {/* Shadow */}
+              <ellipse
+                cx="0"
+                cy="16"
+                rx="34"
+                ry="7"
+                fill="rgba(0,0,0,0.4)"
+                stroke="none"
+              />
 
-              {/* Shoes & Pants */}
-              <rect x="512" y="446" width="18" height="18" rx="6" fill="#3e3936" />
-              <rect x="536" y="446" width="18" height="18" rx="6" fill="#3e3936" />
-              <path d="M 508 424 L 558 424 L 554 450 L 512 450 Z" fill="#6f5a44" />
+              {/* Back Leg */}
+              <g transform={`translate(-8, -16) rotate(${(-legSwing).toFixed(1)})`}>
+                <rect x="-8" y="0" width="16" height="26" rx="5" fill="#594735" />
+                <rect x="-10" y="20" width="22" height="12" rx="5" fill="#322e2b" />
+              </g>
 
-              {/* Backpack peek */}
-              <rect x="550" y="384" width="20" height="44" rx="8" fill="#2c2d34" />
-              <line x1="556" y1="398" x2="566" y2="398" stroke="#b3262d" strokeWidth="3" />
+              {/* Front Leg */}
+              <g transform={`translate(8, -16) rotate(${legSwing.toFixed(1)})`}>
+                <rect x="-8" y="0" width="16" height="26" rx="5" fill="#6f5a44" />
+                <rect x="-8" y="20" width="22" height="12" rx="5" fill="#3e3936" />
+              </g>
+
+              {/* Backpack */}
+              <rect x="-34" y="-76" width="22" height="46" rx="8" fill="#2c2d34" />
+              <line x1="-29" y1="-60" x2="-17" y2="-60" stroke="#b3262d" strokeWidth="3" />
 
               {/* Cozy Hoodie Body */}
               <path
-                d="M 506 376 Q 533 368 560 376 L 564 428 L 502 428 Z"
+                d="M -26 -82 Q 0 -90 26 -82 L 30 -24 L -30 -24 Z"
                 fill="#9ea5b3"
               />
-              {/* Hoodie pocket & crimson cord */}
-              <line x1="526" y1="382" x2="526" y2="398" stroke="#b3262d" strokeWidth="2.5" />
-              <line x1="538" y1="382" x2="538" y2="398" stroke="#b3262d" strokeWidth="2.5" />
+              <line x1="4" y1="-74" x2="4" y2="-56" stroke="#b3262d" strokeWidth="2.5" />
+              <line x1="14" y1="-74" x2="14" y2="-56" stroke="#b3262d" strokeWidth="2.5" />
 
               {/* Head + Hair + Warm Beanie */}
-              <circle cx="533" cy="352" r="25" fill="#d9ad8b" />
+              <circle cx="0" cy="-106" r="25" fill="#d9ad8b" />
               <path
-                d="M 508 352 Q 508 326 533 326 Q 558 326 558 352 Q 546 340 533 341 Q 520 342 508 352 Z"
+                d="M -25 -106 Q -25 -132 0 -132 Q 25 -132 25 -106 Q 13 -118 0 -117 Q -13 -116 -25 -106 Z"
                 fill="#1d1e24"
               />
-              {/* Beanie */}
-              <path
-                d="M 510 340 Q 533 312 556 340 Z"
-                fill="#b35f34"
-              />
-              <rect x="508" y="334" width="50" height="10" rx="4" fill="#9a4e28" />
-              {/* Cute minimal eyes */}
-              <circle cx="523" cy="356" r="2.3" fill="#111218" stroke="none" />
-              <circle cx="541" cy="356" r="2.3" fill="#111218" stroke="none" />
+              <path d="M -23 -118 Q 0 -146 23 -118 Z" fill="#b35f34" />
+              <rect x="-25" y="-124" width="50" height="10" rx="4" fill="#9a4e28" />
+              {/* Eyes looking forward */}
+              <circle cx="7" cy="-102" r="2.4" fill="#111218" stroke="none" />
+              <circle cx="17" cy="-102" r="2.4" fill="#111218" stroke="none" />
             </g>
-          </svg>
-        </div>
+          </g>
+        </svg>
       </div>
 
-      {/* Subtle bottom prompt */}
+      {/* Bottom Walk & Enter Controls Hint */}
       {!isZoomingIn ? (
-        <div className="pointer-events-none fixed right-0 bottom-5 left-0 z-20 flex justify-center">
+        <div className="pointer-events-none fixed right-0 bottom-5 left-0 z-20 flex flex-wrap items-center justify-center gap-3 px-4">
+          <div className="rounded-full border-2 border-[#111218] bg-[#161c33]/90 px-4 py-2 font-mono text-[10px] tracking-[1.3px] text-[#f4f0e6] shadow-lg">
+            SCROLL OR USE <strong className="text-[#f5d76e]">A / D</strong> (← →) TO WALK
+          </div>
+
           <button
             type="button"
             onClick={() => {
               playUiSound("open", soundEnabled);
               onEnterHouse();
             }}
-            className="pointer-events-auto cursor-pointer rounded-full border-2 border-[#111218] bg-[#f4f0e6] px-5 py-2 font-mono text-[11px] font-semibold tracking-[1.4px] text-[#111218] shadow-lg transition-transform hover:scale-105"
+            className={`pointer-events-auto cursor-pointer rounded-full border-2 border-[#111218] px-5 py-2 font-mono text-[11px] font-semibold tracking-[1.3px] shadow-lg transition-transform hover:scale-105 ${
+              isNearDoor
+                ? "bg-[#b3262d] text-[#f4f0e6]"
+                : "bg-[#f4f0e6] text-[#111218]"
+            }`}
           >
-            CLICK &quot;OPEN&quot; TO STEP INSIDE →
+            {isNearDoor
+              ? 'PRESS E OR CLICK "OPEN" TO ENTER →'
+              : 'CLICK "OPEN" TO STEP INSIDE →'}
           </button>
         </div>
       ) : null}
