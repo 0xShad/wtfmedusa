@@ -1,5 +1,5 @@
-import { StreetStoryGame } from "@/components/game/StreetStoryGame";
+import { AfterTheBreachWorld } from "@/components/world/AfterTheBreachWorld";
 
 export default function HomePage() {
-  return <StreetStoryGame />;
+  return <AfterTheBreachWorld />;
 }
