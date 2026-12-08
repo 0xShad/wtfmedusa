@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { AnimatePresence } from "framer-motion";
-import { ArrowLeft, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Home, Volume2, VolumeX } from "lucide-react";
 import { ExteriorHouseScene } from "@/components/world/ExteriorHouseScene";
 import { PovDeskScene } from "@/components/world/PovDeskScene";
 import { PcBrowserModal } from "@/components/world/PcBrowserModal";
@@ -57,7 +58,14 @@ export function AfterTheBreachWorld() {
     <div className="relative h-screen w-screen overflow-hidden bg-[#0b122b]">
       {/* Minimal Top Floating Controls + Hanging Pull-Chain Light Switch */}
       <div className="pointer-events-none fixed top-0 right-4 left-4 z-30 flex items-start justify-between sm:right-6 sm:left-6">
-        <div className="pointer-events-auto pt-4 sm:pt-5">
+        <div className="pointer-events-auto flex items-center gap-2.5 pt-4 sm:pt-5">
+          <Link
+            href="/"
+            className="inline-flex h-10 items-center gap-2 rounded-full border-2 border-[#111218] bg-[#f4f0e6] px-4 font-mono text-[11px] font-semibold tracking-[1.2px] text-[#111218] shadow-md transition-transform hover:scale-105"
+          >
+            <Home className="size-3.5" />
+            <span>ADVOCACY HOME</span>
+          </Link>
           {scene === "desk" ? (
             <button
               type="button"
@@ -68,8 +76,8 @@ export function AfterTheBreachWorld() {
               <span>STEP OUTSIDE</span>
             </button>
           ) : (
-            <span className="font-display text-[24px] leading-none tracking-[1.5px] text-[#f4f0e6] drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] sm:text-[28px]">
-              AFTER THE BREACH
+            <span className="hidden font-display text-[24px] leading-none tracking-[1.5px] text-[#f4f0e6] drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] sm:inline sm:text-[28px]">
+              BEFORE YOU CLICK
             </span>
           )}
         </div>

@@ -34,9 +34,9 @@ const playfairDisplay = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "AFTER THE BREACH — The Medusa Incident",
+  title: "BEFORE YOU CLICK — Philippine Cybersecurity & Data Privacy Advocacy",
   description:
-    "An interactive digital documentary examining the 2023 PhilHealth Medusa ransomware incident, data privacy, and shared cybersecurity responsibility.",
+    "An interactive digital advocacy helping everyday Filipinos and non-tech family members spot phishing, SMS scams, ransomware, and data privacy risks.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

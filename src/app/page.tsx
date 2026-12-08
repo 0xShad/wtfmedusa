@@ -1,5 +1,5 @@
-import { AfterTheBreachWorld } from "@/components/world/AfterTheBreachWorld";
+import { SpatialTunnelHome } from "@/components/advocacy/SpatialTunnelHome";
 
 export default function HomePage() {
-  return <AfterTheBreachWorld />;
+  return <SpatialTunnelHome />;
 }

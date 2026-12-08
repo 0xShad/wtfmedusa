@@ -51,6 +51,26 @@ export const OFFICIAL_SOURCES: Source[] = [
     supports:
       "Legal framework requiring organizational, physical, and technical safeguards for personal and sensitive personal information.",
   },
+  {
+    id: "src-06",
+    title: "CICC / DICT · 2024 Philippine Cybercrime Complaints & Loss Report",
+    publisher: "Cybercrime Investigation and Coordinating Center (DICT)",
+    publishedAt: "2024",
+    url: "https://cicc.gov.ph",
+    sourceType: "government",
+    supports:
+      "10,004 recorded cybercrime complaints in 2024 (up from 3,317 in 2023), nearly ₱198 million in reported victim losses, and consumer/online fraud breakdown.",
+  },
+  {
+    id: "src-07",
+    title: "NPC · 2023 Personal Data Breach Notifications Summary",
+    publisher: "National Privacy Commission (NPC)",
+    publishedAt: "2023",
+    url: "https://privacy.gov.ph",
+    sourceType: "government",
+    supports:
+      "421 personal data breach notifications handled by the NPC in 2023 (up from 224 in 2022) across public and private sectors.",
+  },
 ];
 
 export const SOURCE_MAP: Record<string, Source> = Object.fromEntries(

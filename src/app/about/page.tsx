@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "About — AFTER THE BREACH",
+  title: "About — BEFORE YOU CLICK",
   description:
-    "Academic purpose, advocacy mission, and official non-affiliation disclaimer for AFTER THE BREACH: The Medusa Incident.",
+    "Academic purpose, advocacy mission, and official non-affiliation disclaimer for BEFORE YOU CLICK — Philippine Cybersecurity, Cybercrime & Data Privacy Advocacy.",
 };
 
 export default function AboutPage() {
@@ -16,9 +16,11 @@ export default function AboutPage() {
             href="/"
             className="flex items-center gap-4 transition-colors hover:text-accent-red-soft"
           >
-            <span className="font-display text-2xl leading-none">A / B</span>
+            <span className="font-display text-2xl leading-none">
+              BEFORE YOU CLICK
+            </span>
             <span className="hidden font-mono text-[11px] tracking-[1.4px] text-text-secondary sm:inline">
-              RETURN TO DOCUMENTARY
+              RETURN TO ADVOCACY HOME
             </span>
           </Link>
           <nav
@@ -26,7 +28,7 @@ export default function AboutPage() {
             className="flex items-center gap-6 font-mono text-[11px] tracking-[1.4px]"
           >
             <Link href="/" className="hover:text-accent-red-soft">
-              DOCUMENTARY
+              HOME
             </Link>
             <Link
               href="/sources"
@@ -47,11 +49,11 @@ export default function AboutPage() {
             ABOUT THIS PROJECT.
           </h1>
           <p className="text-lg leading-[1.6] text-text-secondary">
-            AFTER THE BREACH: The Medusa Incident is an interactive
-            documentary-style digital advocacy website examining the 2023
-            PhilHealth ransomware incident to educate Filipino audiences about
-            cybersecurity, data privacy, institutional accountability, and
-            everyday digital safety.
+            BEFORE YOU CLICK is an interactive digital advocacy website built to
+            help everyday Filipinos—especially non-tech parents and family
+            members—spot phishing, SMS scams, social engineering, ransomware,
+            and data privacy risks, anchored by real-world Philippine context
+            including the 2023 PhilHealth Medusa incident.
           </p>
         </section>
 

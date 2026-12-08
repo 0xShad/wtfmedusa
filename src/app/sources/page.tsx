@@ -3,9 +3,9 @@ import Link from "next/link";
 import { OFFICIAL_SOURCES } from "@/content/sources";
 
 export const metadata: Metadata = {
-  title: "Sources & Evidence Archive — AFTER THE BREACH",
+  title: "Sources & Evidence Archive — BEFORE YOU CLICK",
   description:
-    "Traceable official statements, government advisories, and Philippine privacy laws supporting AFTER THE BREACH: The Medusa Incident.",
+    "Traceable official statements, government advisories, and Philippine privacy laws supporting BEFORE YOU CLICK.",
 };
 
 const EVIDENCE_LABELS = [
@@ -44,9 +44,11 @@ export default function SourcesPage() {
             href="/"
             className="flex items-center gap-4 transition-colors hover:text-accent-red-soft"
           >
-            <span className="font-display text-2xl leading-none">A / B</span>
+            <span className="font-display text-2xl leading-none">
+              BEFORE YOU CLICK
+            </span>
             <span className="hidden font-mono text-[11px] tracking-[1.4px] text-text-secondary sm:inline">
-              RETURN TO DOCUMENTARY
+              RETURN TO ADVOCACY HOME
             </span>
           </Link>
           <nav
@@ -54,7 +56,7 @@ export default function SourcesPage() {
             className="flex items-center gap-6 font-mono text-[11px] tracking-[1.4px]"
           >
             <Link href="/" className="hover:text-accent-red-soft">
-              DOCUMENTARY
+              HOME
             </Link>
             <Link href="/about" className="text-text-secondary hover:text-text-primary">
               ABOUT

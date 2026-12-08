@@ -83,7 +83,7 @@ export function NetflixTitleIntro({
             transition={{ duration: 0.55, delay: 0.15 }}
             className="relative z-10 font-mono text-[10px] tracking-[4px] text-[#df575c] uppercase sm:text-xs"
           >
-            BSIT 4-1 · GROUP 2 DOCUMENTARY
+            BSIT 4-1 · GROUP 2 ADVOCACY SIMULATION
           </motion.p>
 
           {/* Main Netflix-style Zoom & Tracking Compression Title */}
@@ -97,7 +97,7 @@ export function NetflixTitleIntro({
             }}
             className="relative z-10 mt-3 font-display text-[64px] leading-[0.88] text-[#f1efe9] drop-shadow-[0_10px_40px_rgba(179,38,45,0.45)] sm:text-[108px] md:text-[138px]"
           >
-            AFTER THE BREACH
+            BEFORE YOU CLICK
           </motion.h1>
 
           {/* Subtitle Reveal */}
@@ -107,7 +107,7 @@ export function NetflixTitleIntro({
             transition={{ duration: 0.85, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 mt-3 font-display text-2xl text-[#df575c] sm:text-4xl"
           >
-            THE MEDUSA INCIDENT
+            INTERACTIVE CYBERSECURITY SIMULATION
           </motion.p>
 
           {/* Subtle Audio Tap / Skip Controls */}
