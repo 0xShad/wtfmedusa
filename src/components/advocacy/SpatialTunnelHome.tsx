@@ -566,7 +566,7 @@ export function SpatialTunnelHome() {
   }
 
   return (
-    <div className="relative h-[100dvh] w-screen overflow-hidden bg-black font-sans text-[#f5f5f7] antialiased">
+    <div className="relative h-[100dvh] w-screen touch-none overflow-hidden bg-black font-sans text-[#f5f5f7] antialiased">
       {/* ALWAYS-MOVING CIRCULAR WEBGL TUNNEL GALLERY */}
       <div className="absolute inset-0 z-10 select-none">
         <WebGLTunnelGallery
@@ -1527,7 +1527,7 @@ export function SpatialTunnelHome() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setActiveModal(null)}
-            className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-4 backdrop-blur-xl sm:p-6"
+            className="fixed inset-0 z-[70] flex touch-auto items-center justify-center bg-black/75 p-4 backdrop-blur-xl sm:p-6"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 16 }}

@@ -514,6 +514,8 @@ export function WebGLTunnelGallery({
     let ndcY = 2;
     let touchLast = 0;
     let touchMoved = 0;
+    let touchStartTarget: EventTarget | null = null;
+    let touchStartedOnMount = false;
 
     const advanceProgress = (deltaProgress: number) => {
       const next = clamp(progressRef.current + deltaProgress, 0, 1);
@@ -523,7 +525,40 @@ export function WebGLTunnelGallery({
       }
     };
 
+    /** Returns true if an open modal or scrollable overlay container should consume this vertical scroll instead of the 3D tunnel. */
+    const shouldYieldScroll = (
+      target: EventTarget | null,
+      deltaY: number
+    ): boolean => {
+      if (!(target instanceof HTMLElement)) return false;
+      if (target.closest('[role="dialog"]')) return true;
+      if (target.tagName === "IFRAME") return true;
+
+      let el: HTMLElement | null = target;
+      while (el && el !== document.body && el !== mount) {
+        const style = window.getComputedStyle(el);
+        const overflowY = style.overflowY;
+        if (
+          (overflowY === "auto" || overflowY === "scroll") &&
+          el.scrollHeight > el.clientHeight + 2
+        ) {
+          if (
+            deltaY > 0 &&
+            el.scrollTop + el.clientHeight < el.scrollHeight - 2
+          ) {
+            return true;
+          }
+          if (deltaY < 0 && el.scrollTop > 2) {
+            return true;
+          }
+        }
+        el = el.parentElement;
+      }
+      return false;
+    };
+
     const onWheel = (e: WheelEvent) => {
+      if (shouldYieldScroll(e.target, e.deltaY)) return;
       e.preventDefault();
       advanceProgress(e.deltaY * 0.00028);
     };
@@ -544,23 +579,32 @@ export function WebGLTunnelGallery({
       if (!t) return;
       touchLast = t.clientY;
       touchMoved = 0;
-      updateNdcFromClient(t.clientX, t.clientY);
+      touchStartTarget = e.target;
+      touchStartedOnMount =
+        e.target === mount ||
+        (e.target instanceof Node && mount.contains(e.target));
+      if (touchStartedOnMount) {
+        updateNdcFromClient(t.clientX, t.clientY);
+      }
     };
 
     const onTouchMove = (e: TouchEvent) => {
       const t = e.touches[0];
       if (!t) return;
-      e.preventDefault();
       const dy = touchLast - t.clientY;
-      touchMoved += Math.abs(dy);
-      advanceProgress(dy * 0.00095);
       touchLast = t.clientY;
+      if (shouldYieldScroll(touchStartTarget ?? e.target, dy)) return;
+      e.preventDefault();
+      touchMoved += Math.abs(dy);
+      advanceProgress(dy * 0.0011);
     };
 
     const onTouchEnd = () => {
-      if (touchMoved < 10 && hovered) {
+      if (touchStartedOnMount && touchMoved < 10 && hovered) {
         callbacksRef.current.onSelectItem(hovered.item);
       }
+      touchStartTarget = null;
+      touchStartedOnMount = false;
       ndcX = 2;
       ndcY = 2;
       pointerX = 0;
@@ -623,10 +667,10 @@ export function WebGLTunnelGallery({
 
     mount.style.cursor = "grab";
     mount.style.touchAction = "none";
-    mount.addEventListener("wheel", onWheel, { passive: false });
-    mount.addEventListener("touchstart", onTouchStart, { passive: true });
-    mount.addEventListener("touchmove", onTouchMove, { passive: false });
-    mount.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
     mount.addEventListener("pointerdown", onPointerDown);
     mount.addEventListener("pointermove", onPointerMove);
     mount.addEventListener("pointerup", endDrag);
@@ -894,10 +938,10 @@ export function WebGLTunnelGallery({
       resizeObserver?.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("orientationchange", resize);
-      mount.removeEventListener("wheel", onWheel);
-      mount.removeEventListener("touchstart", onTouchStart);
-      mount.removeEventListener("touchmove", onTouchMove);
-      mount.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
       mount.removeEventListener("pointerdown", onPointerDown);
       mount.removeEventListener("pointermove", onPointerMove);
       mount.removeEventListener("pointerup", endDrag);
