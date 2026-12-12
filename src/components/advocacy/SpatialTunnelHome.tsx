@@ -453,13 +453,42 @@ export function SpatialTunnelHome() {
     [openAction]
   );
 
-  const goToChapter = (step: number) => {
+  const goToChapter = (step: number, phase: "intro" | "content" = "intro") => {
     if (step <= 0) {
       setStoryProgress(0);
       return;
     }
     const meta = STORY_CHAPTERS[Math.min(STORY_CHAPTERS.length - 1, step - 1)];
-    setStoryProgress(meta.targetProgress);
+    setStoryProgress(
+      phase === "intro" ? meta.introProgress : meta.targetProgress
+    );
+  };
+
+  const stepForward = () => {
+    if (chapterStep <= 0) {
+      goToChapter(1, "intro");
+      return;
+    }
+    if (chapterPhase === "intro") {
+      goToChapter(chapterStep, "content");
+      return;
+    }
+    if (chapterStep < STORY_CHAPTERS.length) {
+      goToChapter(chapterStep + 1, "intro");
+    }
+  };
+
+  const stepBackward = () => {
+    if (chapterStep <= 0) return;
+    if (chapterPhase === "content") {
+      goToChapter(chapterStep, "intro");
+      return;
+    }
+    if (chapterStep <= 1) {
+      goToChapter(0);
+      return;
+    }
+    goToChapter(chapterStep - 1, "content");
   };
 
   const toggleChecklist = (id: string) => {
@@ -761,7 +790,7 @@ export function SpatialTunnelHome() {
             <motion.button
               key={`prelude-${activeChapterMeta.step}`}
               type="button"
-              onClick={() => goToChapter(activeChapterMeta.step)}
+              onClick={() => goToChapter(activeChapterMeta.step, "content")}
               initial={{ opacity: 0, y: 26, scale: 0.95, filter: "blur(14px)" }}
               animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
               exit={{ opacity: 0, y: -22, scale: 1.04, filter: "blur(12px)" }}
@@ -798,7 +827,7 @@ export function SpatialTunnelHome() {
                 transition={{ delay: 0.35, duration: 0.4 }}
                 className="mt-6 text-[11px] font-medium tracking-[0.04em] text-[#86868b]"
               >
-                Keep scrolling
+                Scroll or tap to continue
               </motion.span>
             </motion.button>
           ) : activeChapterMeta && chapterPhase === "content" ? (
@@ -1464,8 +1493,8 @@ export function SpatialTunnelHome() {
           <div className="pointer-events-auto flex items-center justify-center gap-1 rounded-full border border-white/[0.12] bg-[#1d1d1f]/85 p-1.5 backdrop-blur-2xl">
             <button
               type="button"
-              onClick={() => goToChapter(chapterStep - 1)}
-              aria-label="Previous chapter"
+              onClick={stepBackward}
+              aria-label="Previous step"
               className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#86868b] transition-colors hover:bg-white/[0.1] hover:text-[#f5f5f7]"
             >
               <ChevronLeft className="size-4" />
@@ -1506,9 +1535,12 @@ export function SpatialTunnelHome() {
 
             <button
               type="button"
-              disabled={chapterStep >= STORY_CHAPTERS.length}
-              onClick={() => goToChapter(chapterStep + 1)}
-              aria-label="Next chapter"
+              disabled={
+                chapterStep >= STORY_CHAPTERS.length &&
+                chapterPhase === "content"
+              }
+              onClick={stepForward}
+              aria-label="Next step"
               className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#a1a1a6] transition-colors hover:bg-white/[0.1] hover:text-[#f5f5f7] disabled:opacity-30"
             >
               <ChevronRight className="size-4" />
