@@ -1,26 +1,47 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  AlertTriangle,
   ArrowDown,
   ArrowRight,
+  BookOpen,
+  Check,
   CheckSquare,
   ChevronLeft,
   ChevronRight,
+  Copy,
+  Download,
   ExternalLink,
+  Languages,
+  Maximize2,
   PhoneCall,
-  Shield,
+  Play,
+  Scale,
+  ShieldAlert,
   ShieldCheck,
   Square,
   X,
 } from "lucide-react";
+import { BrandMark } from "@/components/ui/BrandMark";
+import {
+  EditorialFade,
+  MaskedHeadline,
+} from "@/components/ui/EditorialReveal";
 import {
   BREACH_TUNNEL_BEATS,
+  CHECK_PROTECT_REPORT_PILLARS,
   CYBER_THREATS,
+  DPO_INTERVIEW_VIDEO,
+  EMERGENCY_RESPONSE_STEPS,
   FAMILY_SAFETY_CHECKLIST,
   PH_REPORTING_CHANNELS,
+  RA10173_DATA_RIGHTS,
+  SAFETY_HABITS_BILINGUAL,
+  SHAREABLE_FAMILY_MESSAGE,
+  type AdvocacyLang,
   type TunnelBeat,
 } from "@/content/advocacy";
 import { type SpatialModalAction } from "@/content/spatialNodes";
@@ -28,13 +49,11 @@ import {
   WebGLTunnelGallery,
   type TunnelCardItem,
 } from "@/components/advocacy/WebGLTunnelGallery";
+import { SimpleAdvocacyView } from "@/components/advocacy/SimpleAdvocacyView";
 import { SpotTheScamWidget } from "@/components/advocacy/SpotTheScamWidget";
 import { OdometerCounter } from "@/components/advocacy/OdometerCounter";
 import {
-  EmailPhishingCanvas,
-  FakeEwalletAlertCanvas,
   FakeLoginPageCanvas,
-  FakeVerificationCanvas,
   SmsPhishingCanvas,
   SocialEngineeringCanvas,
 } from "@/components/advocacy/InteractiveScamCanvases";
@@ -52,29 +71,29 @@ const TUNNEL_ITEMS: TunnelCardItem[] = [
   {
     id: "card-734gb",
     badge: "Confirmed · NPC Oct 2023",
-    title: "PhilHealth Dump Analyzed",
+    title: "734 GB Extracted Data",
     metricText: "734 GB",
     subtitle:
-      "Expanded workstation and server files analyzed after the Medusa breach.",
+      "Yielded from ~650 GB compressed files posted on the dark web Oct 5.",
     accent: "red",
     action: { type: "dossier", beatId: "beat-volume" },
   },
   {
     id: "card-identity-mask",
-    badge: "Threat · Identity Theft",
-    title: "Stolen Identities Weaponized",
-    subtitle: "Leaked IDs and personal details fuel impersonation and fraud.",
-    image: "/identity1.jpg",
+    badge: "Confirmed · NPC Jul 2024",
+    title: "~42 Million Filipinos Affected",
+    metricText: "42M",
+    subtitle: "Personal records exposed; full notification still delayed.",
     accent: "red",
-    action: { type: "dossier", beatId: "beat-aftermath" },
+    action: { type: "dossier", beatId: "beat-records" },
   },
   {
     id: "card-ransom",
-    badge: "Reported · Extortion",
-    title: "Ransom Rejected",
+    badge: "Reported · Double Extortion",
+    title: "Ransom Rejected (Oct 2)",
     metricText: "$300,000",
     subtitle:
-      "Demanded by Medusa. Philippine authorities kept a strict no-ransom stance.",
+      "~₱16–17M demanded by Medusa; PhilHealth formally refused to pay.",
     accent: "gold",
     action: { type: "dossier", beatId: "beat-ransom" },
   },
@@ -180,7 +199,7 @@ const STORY_CHAPTERS: StoryChapterMeta[] = [
       "items-start text-left sm:-translate-x-16 sm:-translate-y-8",
     contentOffsetClass: "sm:-translate-x-10 sm:-translate-y-2 text-left",
     introProgress: 0.045,
-    targetProgress: 0.088,
+    targetProgress: 0.095,
     entry: { x: -40, y: 40, rotateY: 0, rotateX: -6 },
   },
   {
@@ -193,8 +212,8 @@ const STORY_CHAPTERS: StoryChapterMeta[] = [
     preludeOffsetClass:
       "items-end text-right sm:translate-x-16 sm:translate-y-6",
     contentOffsetClass: "sm:-translate-x-16 sm:-translate-y-4 text-left",
-    introProgress: 0.132,
-    targetProgress: 0.175,
+    introProgress: 0.142,
+    targetProgress: 0.192,
     entry: { x: -60, y: 30, rotateY: 0, rotateX: 0 },
   },
   {
@@ -207,8 +226,8 @@ const STORY_CHAPTERS: StoryChapterMeta[] = [
     preludeOffsetClass:
       "items-start text-left sm:-translate-x-14 sm:translate-y-8",
     contentOffsetClass: "sm:translate-x-14 sm:translate-y-3 text-right",
-    introProgress: 0.22,
-    targetProgress: 0.264,
+    introProgress: 0.239,
+    targetProgress: 0.289,
     entry: { x: 60, y: 30, rotateY: 0, rotateX: 0 },
   },
   {
@@ -221,8 +240,8 @@ const STORY_CHAPTERS: StoryChapterMeta[] = [
     preludeOffsetClass:
       "items-end text-right sm:translate-x-14 sm:-translate-y-8",
     contentOffsetClass: "sm:-translate-x-12 sm:translate-y-2 text-left",
-    introProgress: 0.308,
-    targetProgress: 0.352,
+    introProgress: 0.336,
+    targetProgress: 0.386,
     entry: { x: -50, y: 36, rotateY: 0, rotateX: 0 },
   },
   {
@@ -235,91 +254,77 @@ const STORY_CHAPTERS: StoryChapterMeta[] = [
     preludeOffsetClass:
       "items-start text-left sm:-translate-x-16 sm:-translate-y-6",
     contentOffsetClass: "",
-    introProgress: 0.396,
-    targetProgress: 0.44,
+    introProgress: 0.433,
+    targetProgress: 0.483,
     entry: { x: 80, y: -30, rotateY: -10, rotateX: -4 },
   },
   {
     step: 6,
     code: "06",
-    label: "Email",
-    preludeEyebrow: "06 · Email Phishing",
-    preludeTitle: "Or an urgent email.",
-    preludeSub: "Look closely at who really sent it.",
+    label: "Social",
+    preludeEyebrow: "06 · Social Engineering",
+    preludeTitle: "Someone you think you trust.",
+    preludeSub: "Always verify before you send.",
     preludeOffsetClass:
       "items-end text-right sm:translate-x-16 sm:translate-y-6",
     contentOffsetClass: "",
-    introProgress: 0.484,
-    targetProgress: 0.528,
+    introProgress: 0.53,
+    targetProgress: 0.58,
     entry: { x: -80, y: -30, rotateY: 10, rotateX: -4 },
   },
   {
     step: 7,
     code: "07",
-    label: "E-Wallet",
-    preludeEyebrow: "07 · Fake E-Wallet Alerts",
-    preludeTitle: "A sudden lockscreen alert.",
-    preludeSub: "Panic is the scammer’s best tool.",
+    label: "Login",
+    preludeEyebrow: "07 · Fake Login Pages",
+    preludeTitle: "A page that looks real.",
+    preludeSub: "Check the address bar. Every time.",
     preludeOffsetClass:
       "items-start text-left sm:-translate-x-14 sm:translate-y-6",
     contentOffsetClass: "",
-    introProgress: 0.572,
-    targetProgress: 0.616,
+    introProgress: 0.627,
+    targetProgress: 0.677,
     entry: { x: 80, y: 30, rotateY: -10, rotateX: 4 },
   },
   {
     step: 8,
     code: "08",
-    label: "Verify",
-    preludeEyebrow: "08 · Fake Account Verification",
-    preludeTitle: "A verification trap.",
-    preludeSub: "They only need one 6-digit code.",
+    label: "Rights",
+    preludeEyebrow: "08 · Your Privacy Rights",
+    preludeTitle: "Know what the law owes you.",
+    preludeSub: "Data subject rights under RA 10173 & Section 25 warning.",
     preludeOffsetClass:
       "items-end text-right sm:translate-x-14 sm:-translate-y-6",
-    contentOffsetClass: "",
-    introProgress: 0.66,
-    targetProgress: 0.704,
-    entry: { x: -80, y: 30, rotateY: 10, rotateX: 4 },
+    contentOffsetClass: "sm:translate-x-10 text-left",
+    introProgress: 0.724,
+    targetProgress: 0.774,
+    entry: { x: 50, y: 30, rotateY: 0, rotateX: 0 },
   },
   {
     step: 9,
     code: "09",
-    label: "Social",
-    preludeEyebrow: "09 · Social Engineering",
-    preludeTitle: "Someone you think you trust.",
-    preludeSub: "Always verify before you send.",
+    label: "DPO",
+    preludeEyebrow: "09 · Expert Voice",
+    preludeTitle: "Inside the DPO’s desk.",
+    preludeSub: "A Data Protection Officer on real-world information security.",
     preludeOffsetClass:
       "items-start text-left sm:-translate-x-16 sm:-translate-y-4",
-    contentOffsetClass: "",
-    introProgress: 0.748,
-    targetProgress: 0.792,
-    entry: { x: 80, y: -30, rotateY: -10, rotateX: -4 },
+    contentOffsetClass: "text-left",
+    introProgress: 0.821,
+    targetProgress: 0.871,
+    entry: { x: 0, y: 32, rotateY: 0, rotateX: 0 },
   },
   {
     step: 10,
     code: "10",
-    label: "Login",
-    preludeEyebrow: "10 · Fake Login Pages",
-    preludeTitle: "A page that looks real.",
-    preludeSub: "Check the address bar. Every time.",
-    preludeOffsetClass:
-      "items-end text-right sm:translate-x-16 sm:translate-y-4",
-    contentOffsetClass: "",
-    introProgress: 0.836,
-    targetProgress: 0.88,
-    entry: { x: -80, y: 30, rotateY: 10, rotateX: 4 },
-  },
-  {
-    step: 11,
-    code: "11",
-    label: "Protect",
-    preludeEyebrow: "11 · Actionable Recommendations",
+    label: "Act",
+    preludeEyebrow: "10 · Check. Protect. Report.",
     preludeTitle: "Before you click.",
-    preludeSub: "Six simple habits to protect yourself and your family.",
+    preludeSub: "Check your status, protect your family, and report threats.",
     preludeOffsetClass: "items-center text-center",
     contentOffsetClass: "sm:translate-x-8 text-left",
-    introProgress: 0.924,
-    targetProgress: 0.972,
+    introProgress: 0.918,
+    targetProgress: 0.968,
     entry: { x: 0, y: 40, rotateY: 0, rotateX: 0 },
   },
 ];
@@ -350,7 +355,19 @@ type ActiveModal =
   | { type: "scam-drill" }
   | { type: "threats" }
   | { type: "checklist" }
+  | { type: "emergency" }
+  | { type: "rights" }
+  | { type: "dpo-video" }
   | null;
+
+const subscribeReducedMotion = (cb: () => void) => {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+const getReducedMotionSnapshot = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const getReducedMotionServerSnapshot = () => false;
 
 export function SpatialTunnelHome() {
   const [storyProgress, setStoryProgress] = useState(0);
@@ -362,6 +379,20 @@ export function SpatialTunnelHome() {
   const [committedHabits, setCommittedHabits] = useState<
     Record<number, boolean>
   >({});
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot
+  );
+  const [modeOverride, setModeOverride] = useState<"simple" | "3d" | null>(
+    null
+  );
+  const simpleMode =
+    modeOverride !== null ? modeOverride === "simple" : prefersReducedMotion;
+  const setSimpleMode = (next: boolean) =>
+    setModeOverride(next ? "simple" : "3d");
+  const [lang, setLang] = useState<AdvocacyLang>("en");
+  const [copiedShare, setCopiedShare] = useState(false);
 
   const { step: chapterStep, phase: chapterPhase } =
     getChapterState(storyProgress);
@@ -375,6 +406,31 @@ export function SpatialTunnelHome() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  const handleCopyFamilyTip = async () => {
+    try {
+      await navigator.clipboard.writeText(SHAREABLE_FAMILY_MESSAGE[lang]);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2600);
+    } catch {
+      setCopiedShare(false);
+    }
+  };
+
+  const handleDownloadChecklist = () => {
+    const blob = new Blob([SHAREABLE_FAMILY_MESSAGE[lang]], {
+      type: "text/plain;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download =
+      lang === "tl"
+        ? "before-you-click-paalala-sa-pamilya.txt"
+        : "before-you-click-family-safety-checklist.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const openAction = useCallback((action: SpatialModalAction) => {
     if (action.type === "simulation") {
@@ -414,10 +470,105 @@ export function SpatialTunnelHome() {
   const activeThreat =
     CYBER_THREATS.find((t) => t.id === selectedThreatId) ?? CYBER_THREATS[0];
 
+  if (simpleMode) {
+    return (
+      <>
+        <SimpleAdvocacyView
+          lang={lang}
+          onToggleLang={() => setLang((prev) => (prev === "en" ? "tl" : "en"))}
+          onSwitchTo3D={() => setSimpleMode(false)}
+          onOpenEmergency={() => setActiveModal({ type: "emergency" })}
+        />
+        <AnimatePresence>
+          {activeModal?.type === "emergency" ? (
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setActiveModal(null)}
+              className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-4 backdrop-blur-xl sm:p-6"
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 16 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.97, y: 10 }}
+                transition={{ type: "spring", stiffness: 280, damping: 28 }}
+                onClick={(e) => e.stopPropagation()}
+                className="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-[28px] border border-white/[0.12] bg-[#161618]/95 p-6 shadow-[0_32px_100px_rgba(0,0,0,0.9)] select-text sm:p-7"
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveModal(null)}
+                  aria-label="Close modal"
+                  className="absolute top-4 right-4 z-20 inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.12] bg-black/60 text-[#f5f5f7] backdrop-blur-md transition-colors hover:bg-white/[0.15]"
+                >
+                  <X className="size-4" />
+                </button>
+                <div className="space-y-5">
+                  <div>
+                    <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.06em] text-[#ff6961] uppercase">
+                      <AlertTriangle className="size-3.5" />
+                      <span>
+                        {lang === "tl"
+                          ? "Emergency Action · Na-scam o na-click ang link?"
+                          : "Emergency Action · Clicked a Scam Link?"}
+                      </span>
+                    </p>
+                    <h3 className="mt-1 text-[26px] font-semibold tracking-[-0.03em] text-[#f5f5f7]">
+                      {lang === "tl"
+                        ? "5 Hakbang sa Susunod na 10 Minuto"
+                        : "5 calm steps to take in the next 10 minutes."}
+                    </h3>
+                  </div>
+                  <ol className="space-y-2.5">
+                    {EMERGENCY_RESPONSE_STEPS.map((item) => (
+                      <li
+                        key={item.step}
+                        className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-3.5"
+                      >
+                        <p className="text-[13.5px] font-semibold text-[#f5f5f7]">
+                          <span className="mr-2 text-[#ff6961]">
+                            {item.step}
+                          </span>
+                          {item.title[lang]}
+                        </p>
+                        <p className="mt-1 text-[12.5px] leading-relaxed text-[#a1a1a6]">
+                          {item.detail[lang]}
+                        </p>
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
+                    <a
+                      href="tel:1326"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#ff453a] px-4 py-2 text-[13px] font-semibold text-white transition-opacity hover:opacity-90"
+                    >
+                      <PhoneCall className="size-3.5" />
+                      <span>Call CICC Hotline 1326</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setActiveModal(null)}
+                      className="cursor-pointer rounded-full bg-[#f5f5f7] px-4 py-2 text-[13px] font-medium text-black"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </>
+    );
+  }
+
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-black font-sans text-[#f5f5f7] antialiased select-none">
+    <div className="relative h-[100dvh] w-screen overflow-hidden bg-black font-sans text-[#f5f5f7] antialiased">
       {/* ALWAYS-MOVING CIRCULAR WEBGL TUNNEL GALLERY */}
-      <div className="absolute inset-0 z-10">
+      <div className="absolute inset-0 z-10 select-none">
         <WebGLTunnelGallery
           items={TUNNEL_ITEMS}
           targetProgress={storyProgress}
@@ -428,19 +579,19 @@ export function SpatialTunnelHome() {
       </div>
 
       {/* APPLE MINIMAL FLOATING TOP BAR */}
-      <header className="pointer-events-none fixed top-0 right-0 left-0 z-30 px-6 py-5 sm:px-10">
-        <div className="mx-auto flex w-full max-w-[1320px] items-center justify-between gap-4">
+      <header className="pointer-events-none fixed top-0 right-0 left-0 z-30 px-4 py-4 sm:px-10 sm:py-5">
+        <div className="mx-auto flex w-full max-w-[1320px] items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => goToChapter(0)}
             className="pointer-events-auto flex cursor-pointer items-center gap-2 text-[15px] font-semibold tracking-[-0.02em] text-[#f5f5f7] transition-opacity hover:opacity-80"
           >
-            <Shield className="size-4 text-[#f5f5f7]" />
+            <BrandMark className="size-4 text-[#f5f5f7]" />
             <span>Before You Click</span>
           </button>
 
           {/* Whisper-quiet hover pill when pointing at a tunnel plane */}
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <AnimatePresence mode="wait">
               {hoveredItem ? (
                 <motion.div
@@ -459,16 +610,62 @@ export function SpatialTunnelHome() {
             </AnimatePresence>
           </div>
 
-          <nav className="pointer-events-auto flex items-center gap-5 text-[13px] font-medium text-[#a1a1a6]">
+          <nav className="pointer-events-auto flex items-center gap-2 sm:gap-3 text-[12.5px] font-medium text-[#a1a1a6]">
+            <button
+              type="button"
+              onClick={() => setActiveModal({ type: "emergency" })}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#ff453a]/40 bg-[#ff453a]/15 px-3 py-1.5 text-[12px] font-semibold text-[#ff6961] backdrop-blur-xl transition-colors hover:bg-[#ff453a] hover:text-white"
+            >
+              <ShieldAlert className="size-3.5" />
+              <span>{lang === "tl" ? "Na-scam? 1326" : "Need Help? 1326"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSimpleMode(true)}
+              title="Switch to Simple / Family reading mode"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#1c1c1e]/70 px-3 py-1.5 text-[12px] font-medium text-[#f5f5f7] backdrop-blur-xl transition-colors hover:bg-white/[0.14]"
+            >
+              <BookOpen className="size-3.5 text-[#a1a1a6]" />
+              <span className="hidden sm:inline">Simple Mode</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setLang((prev) => (prev === "en" ? "tl" : "en"))}
+              aria-label="Toggle English or Taglish"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/[0.12] bg-[#1c1c1e]/70 px-2.5 py-1.5 text-[11.5px] font-medium text-[#f5f5f7] backdrop-blur-xl transition-colors hover:bg-white/[0.14] sm:text-[12px]"
+            >
+              <Languages className="size-3.5 text-[#a1a1a6]" />
+              <span>{lang === "en" ? "TL" : "EN"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveModal({ type: "dpo-video" })}
+              className="hidden cursor-pointer items-center gap-1 text-[#f5f5f7] transition-colors hover:text-[#2997ff] lg:inline-flex"
+            >
+              <Play className="size-3 text-[#2997ff]" />
+              <span>DPO Video</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveModal({ type: "rights" })}
+              className="hidden cursor-pointer transition-colors hover:text-[#f5f5f7] md:inline"
+            >
+              Rights
+            </button>
+
             <Link
               href="/sources"
-              className="transition-colors hover:text-[#f5f5f7]"
+              className="hidden transition-colors hover:text-[#f5f5f7] sm:inline"
             >
               Sources
             </Link>
             <Link
               href="/about"
-              className="transition-colors hover:text-[#f5f5f7]"
+              className="hidden transition-colors hover:text-[#f5f5f7] sm:inline"
             >
               About
             </Link>
@@ -476,13 +673,91 @@ export function SpatialTunnelHome() {
         </div>
       </header>
 
-      {/* HOLLOW CIRCULAR CENTER: EMPTY AT SCROLL 0 -> OFFSET APPEARING TITLE -> CARDLESS TYPOGRAPHY / INTERACTIVE CANVAS */}
+      {/* HOLLOW CIRCULAR CENTER: IMMEDIATE ADVOCACY HERO AT SCROLL 0 -> OFFSET APPEARING TITLE -> CARDLESS TYPOGRAPHY / INTERACTIVE CANVAS */}
       <div
-        className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-6"
+        className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-4 pt-16 pb-20 sm:px-6 sm:pt-20 sm:pb-24"
         style={{ perspective: "1200px" }}
       >
         <AnimatePresence mode="wait">
-          {activeChapterMeta && chapterPhase === "intro" ? (
+          {chapterStep === 0 ? (
+            <motion.div
+              key="advocacy-hero-0"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, y: -18, scale: 1.03, filter: "blur(10px)" }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-auto flex max-h-full w-full max-w-[620px] flex-col items-center overflow-y-auto overscroll-contain bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.52)_58%,transparent_84%)] px-4 py-6 text-center select-text sm:px-6 sm:py-10"
+            >
+              <EditorialFade delay={0.05}>
+                <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#ff453a] uppercase">
+                  Check · Protect · Report — Philippine Cybersecurity &amp; Data Privacy Advocacy
+                </p>
+              </EditorialFade>
+
+              <MaskedHeadline
+                key={`hero-3d-${lang}`}
+                lines={["Before You Click."]}
+                delay={0.14}
+                className="mt-3 text-[44px] leading-[1.02] font-semibold tracking-[-0.04em] text-[#f5f5f7] drop-shadow-[0_8px_32px_rgba(0,0,0,0.9)] sm:text-[64px]"
+              />
+
+              <EditorialFade delay={0.34}>
+                <p className="mt-4 max-w-[470px] text-[15px] leading-relaxed text-[#d2d2d7] sm:text-[16px]">
+                  {lang === "tl"
+                    ? "Isang data breach, damay ang buhay ng pamilya. Matutong makilala ang mga scam, alamin ang karapatan mo sa RA 10173, at protektahan ang iyong pamilya."
+                    : "One breach can affect more than a database. Explore the 2023 PhilHealth Medusa incident, practice spotting real Philippine scams, and protect your family."}
+                </p>
+              </EditorialFade>
+
+              <EditorialFade
+                delay={0.48}
+                className="mt-7 flex flex-wrap items-center justify-center gap-2.5"
+              >
+                <button
+                  type="button"
+                  onClick={() => goToChapter(1)}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#f5f5f7] px-5 py-2.5 text-[13px] font-semibold text-black shadow-[0_12px_32px_rgba(0,0,0,0.65)] transition-opacity hover:opacity-90"
+                >
+                  <span>
+                    {lang === "tl"
+                      ? "Simulan ang Guide"
+                      : "Start Interactive Guide"}
+                  </span>
+                  <ArrowRight className="size-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSimpleMode(true)}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/[0.18] bg-[#1c1c1e]/80 px-4 py-2.5 text-[13px] font-medium text-[#f5f5f7] backdrop-blur-xl transition-colors hover:bg-white/[0.14]"
+                >
+                  <BookOpen className="size-3.5 text-[#a1a1a6]" />
+                  <span>Simple / Family Mode</span>
+                </button>
+              </EditorialFade>
+
+              <EditorialFade
+                delay={0.6}
+                className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12px] text-[#86868b]"
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveModal({ type: "emergency" })}
+                  className="cursor-pointer font-medium text-[#ff6961] transition-colors hover:text-[#ff453a]"
+                >
+                  {lang === "tl"
+                    ? "Na-scam? Gawin ito ngayon →"
+                    : "Clicked a scam link? Act now →"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveModal({ type: "rights" })}
+                  className="cursor-pointer transition-colors hover:text-[#f5f5f7]"
+                >
+                  Your Rights (RA 10173)
+                </button>
+              </EditorialFade>
+            </motion.div>
+          ) : activeChapterMeta && chapterPhase === "intro" ? (
             <motion.button
               key={`prelude-${activeChapterMeta.step}`}
               type="button"
@@ -558,11 +833,13 @@ export function SpatialTunnelHome() {
                 ease: [0.22, 1, 0.36, 1],
               }}
               className={
-                chapterStep >= 5 && chapterStep <= 10
-                  ? "pointer-events-auto flex w-full max-w-[500px] flex-col items-center gap-3.5"
-                  : `pointer-events-auto relative w-full ${
-                      chapterStep === 1 ? "max-w-[600px]" : "max-w-[540px]"
-                    } bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.58)_55%,transparent_85%)] px-4 py-6 sm:px-8 sm:py-8 ${activeChapterMeta.contentOffsetClass}`
+                chapterStep >= 5 && chapterStep <= 7
+                  ? "pointer-events-auto flex max-h-full w-full max-w-[500px] flex-col items-center gap-3.5 overflow-y-auto overscroll-contain py-2"
+                  : `pointer-events-auto relative max-h-full w-full overflow-y-auto overscroll-contain select-text ${
+                      chapterStep === 1 || chapterStep === 9
+                        ? "max-w-[640px]"
+                        : "max-w-[540px]"
+                    } bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.58)_55%,transparent_85%)] px-4 py-5 sm:px-8 sm:py-8 ${activeChapterMeta.contentOffsetClass}`
               }
             >
               {/* CHAPTER 01: CYBERCRIME & PRIVACY OVERVIEW (CARDLESS TYPOGRAPHY) */}
@@ -605,13 +882,13 @@ export function SpatialTunnelHome() {
 
                     <div>
                       <p className="text-[34px] leading-none font-semibold tracking-[-0.04em] text-[#f5f5f7] sm:text-[42px]">
-                        <OdometerCounter value={421} />
+                        <OdometerCounter value={42} suffix="M" />
                       </p>
                       <p className="mt-1.5 text-[12.5px] font-medium text-[#f5f5f7]">
-                        Data breach notices
+                        Filipinos affected (PhilHealth)
                       </p>
                       <p className="mt-0.5 text-[11px] text-[#86868b]">
-                        Up from 224 in 2022 · NPC
+                        Confirmed by NPC · July 2024
                       </p>
                     </div>
 
@@ -620,10 +897,10 @@ export function SpatialTunnelHome() {
                         <OdometerCounter value={734} suffix=" GB" />
                       </p>
                       <p className="mt-1.5 text-[12.5px] font-medium text-[#f5f5f7]">
-                        PhilHealth dump analyzed
+                        Extracted data analyzed
                       </p>
                       <p className="mt-0.5 text-[11px] text-[#86868b]">
-                        Personal &amp; health data · NPC
+                        From ~650 GB compressed · NPC
                       </p>
                     </div>
                   </div>
@@ -661,10 +938,11 @@ export function SpatialTunnelHome() {
                     <h2 className="mt-3 text-[26px] leading-tight font-semibold tracking-[-0.03em] text-[#f5f5f7] sm:text-[30px]">
                       PhilHealth systems went dark.
                     </h2>
-                    <p className="mt-2.5 max-w-[440px] text-[14.5px] leading-relaxed text-[#a1a1a6]">
-                      A Medusa ransomware attack forced PhilHealth to shut down
-                      online portals nationwide. Ten days later, compromised
-                      workstation and server data was officially acknowledged.
+                    <p className="mt-2.5 max-w-[460px] text-[14.5px] leading-relaxed text-[#a1a1a6]">
+                      Medusa ransomware hit PhilHealth workstations and forced
+                      website &amp; e-claims offline into manual processing.
+                      Inquiries later revealed its endpoint antivirus had
+                      expired amid procurement bottlenecks.
                     </p>
                   </div>
 
@@ -674,12 +952,12 @@ export function SpatialTunnelHome() {
                       offline
                     </span>
                     <span className="text-[#f5f5f7]">
-                      <span className="text-[#ff453a]">Sep 25</span> · NPC
-                      notified
+                      <span className="text-[#ff453a]">Oct 02</span> · Notice
+                      &amp; refusal
                     </span>
                     <span className="text-[#f5f5f7]">
-                      <span className="text-[#ff453a]">Oct 02</span> · Leak
-                      confirmed
+                      <span className="text-[#ff453a]">Oct 05</span> · Dark web
+                      leak
                     </span>
                   </div>
 
@@ -709,13 +987,13 @@ export function SpatialTunnelHome() {
               {chapterStep === 3 ? (
                 <div className="space-y-6">
                   <p className="text-[11px] font-medium tracking-[0.08em] text-[#ff453a] uppercase">
-                    03 · Reported · Extortion · No Ransom Paid
+                    03 · Confirmed (NPC) &amp; Reported · Double Extortion
                   </p>
 
                   <div className="flex flex-wrap justify-end gap-x-10 gap-y-4">
                     <div>
                       <p className="text-[11px] text-[#86868b]">
-                        Claimed stolen data
+                        Extracted data (~650 GB compressed)
                       </p>
                       <p className="mt-1 text-[48px] leading-none font-semibold tracking-[-0.04em] text-[#ff453a] sm:text-[60px]">
                         <OdometerCounter value={734} suffix=" GB" />
@@ -723,7 +1001,7 @@ export function SpatialTunnelHome() {
                     </div>
                     <div>
                       <p className="text-[11px] text-[#86868b]">
-                        Ransom demanded
+                        Ransom demanded (~₱16–17M)
                       </p>
                       <p className="mt-1 text-[44px] leading-none font-semibold tracking-[-0.04em] text-[#f5f5f7] sm:text-[54px]">
                         <OdometerCounter value={300000} prefix="$" />
@@ -731,10 +1009,11 @@ export function SpatialTunnelHome() {
                     </div>
                   </div>
 
-                  <p className="ml-auto max-w-[430px] text-[14.5px] leading-relaxed text-[#a1a1a6]">
-                    Attackers claimed hundreds of gigabytes of workstation and
-                    server files were taken and demanded $300,000. Philippine
-                    officials refused to pay—and sample files surfaced online.
+                  <p className="ml-auto max-w-[450px] text-[14.5px] leading-relaxed text-[#a1a1a6]">
+                    PhilHealth formally refused the $300,000 ransom on Oct 2. On
+                    Oct 5, Medusa posted ~650 GB of compressed files yielding
+                    734 GB of extracted data—compromising roughly 42 million
+                    Filipinos (NPC, July 2024).
                   </p>
 
                   <div className="flex items-center justify-end gap-6 border-t border-white/[0.12] pt-4">
@@ -774,24 +1053,24 @@ export function SpatialTunnelHome() {
                   <div className="divide-y divide-white/[0.1] border-y border-white/[0.1]">
                     {[
                       {
-                        title: "Identity theft",
-                        desc: "Impersonating victims with stolen IDs and details.",
+                        title: "PhilHealth IDs & Birthdates",
+                        desc: "Cannot be reset like passwords once published online.",
                       },
                       {
-                        title: "Financial fraud",
-                        desc: "Unauthorized e-wallet transfers and fake loans.",
+                        title: "Identity theft & targeted scams",
+                        desc: "Criminals reuse leaked PII for realistic impersonation.",
                       },
                       {
-                        title: "Account compromise",
-                        desc: "Hijacked banking, email, and social profiles.",
+                        title: "Hospital & e-claims delays",
+                        desc: "Manual processing disrupted clinics and reimbursements.",
                       },
                       {
-                        title: "Privacy violations",
-                        desc: "Sensitive health and personal records exposed.",
+                        title: "Section 25 DPA Warning",
+                        desc: "Downloading or resharing leaked files is itself a crime.",
                       },
                       {
-                        title: "Emotional and psychological impact",
-                        desc: "Lasting stress, anxiety, and loss of trust.",
+                        title: "Erosion of public trust",
+                        desc: "Lasting anxiety and hesitation toward digital services.",
                       },
                     ].map((item) => (
                       <div
@@ -830,64 +1109,19 @@ export function SpatialTunnelHome() {
                     onClick={() => goToChapter(6)}
                     className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#f5f5f7] px-5 py-2.5 text-[12.5px] font-medium text-black shadow-[0_12px_32px_rgba(0,0,0,0.6)] transition-opacity hover:opacity-90"
                   >
-                    <span>Next: Email Phishing</span>
-                    <ArrowRight className="size-3.5" />
-                  </button>
-                </>
-              ) : null}
-
-              {/* CHAPTER 06: EMAIL PHISHING — APPLE MAIL CANVAS */}
-              {chapterStep === 6 ? (
-                <>
-                  <EmailPhishingCanvas />
-                  <button
-                    type="button"
-                    onClick={() => goToChapter(7)}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#f5f5f7] px-5 py-2.5 text-[12.5px] font-medium text-black shadow-[0_12px_32px_rgba(0,0,0,0.6)] transition-opacity hover:opacity-90"
-                  >
-                    <span>Next: Fake E-Wallet Alerts</span>
-                    <ArrowRight className="size-3.5" />
-                  </button>
-                </>
-              ) : null}
-
-              {/* CHAPTER 07: FAKE E-WALLET ALERTS — iPHONE LOCKSCREEN ALERT */}
-              {chapterStep === 7 ? (
-                <>
-                  <FakeEwalletAlertCanvas />
-                  <button
-                    type="button"
-                    onClick={() => goToChapter(8)}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#f5f5f7] px-5 py-2.5 text-[12.5px] font-medium text-black shadow-[0_12px_32px_rgba(0,0,0,0.6)] transition-opacity hover:opacity-90"
-                  >
-                    <span>Next: Fake Account Verification</span>
-                    <ArrowRight className="size-3.5" />
-                  </button>
-                </>
-              ) : null}
-
-              {/* CHAPTER 08: FAKE ACCOUNT VERIFICATION */}
-              {chapterStep === 8 ? (
-                <>
-                  <FakeVerificationCanvas />
-                  <button
-                    type="button"
-                    onClick={() => goToChapter(9)}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#f5f5f7] px-5 py-2.5 text-[12.5px] font-medium text-black shadow-[0_12px_32px_rgba(0,0,0,0.6)] transition-opacity hover:opacity-90"
-                  >
                     <span>Next: Social Engineering</span>
                     <ArrowRight className="size-3.5" />
                   </button>
                 </>
               ) : null}
 
-              {/* CHAPTER 09: SOCIAL ENGINEERING — MESSENGER CHAT */}
-              {chapterStep === 9 ? (
+              {/* CHAPTER 06: SOCIAL ENGINEERING — MESSENGER CHAT */}
+              {chapterStep === 6 ? (
                 <>
                   <SocialEngineeringCanvas />
                   <button
                     type="button"
-                    onClick={() => goToChapter(10)}
+                    onClick={() => goToChapter(7)}
                     className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#f5f5f7] px-5 py-2.5 text-[12.5px] font-medium text-black shadow-[0_12px_32px_rgba(0,0,0,0.6)] transition-opacity hover:opacity-90"
                   >
                     <span>Next: Fake Login Pages</span>
@@ -896,32 +1130,163 @@ export function SpatialTunnelHome() {
                 </>
               ) : null}
 
-              {/* CHAPTER 10: FAKE LOGIN PAGES — SAFARI BROWSER */}
-              {chapterStep === 10 ? (
+              {/* CHAPTER 07: FAKE LOGIN PAGES — SAFARI BROWSER */}
+              {chapterStep === 7 ? (
                 <>
                   <FakeLoginPageCanvas />
                   <button
                     type="button"
-                    onClick={() => goToChapter(11)}
+                    onClick={() => goToChapter(8)}
                     className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#f5f5f7] px-5 py-2.5 text-[12.5px] font-medium text-black shadow-[0_12px_32px_rgba(0,0,0,0.6)] transition-opacity hover:opacity-90"
                   >
-                    <span>Final: Actionable Recommendations</span>
+                    <span>Next: Your Privacy Rights</span>
                     <ArrowRight className="size-3.5" />
                   </button>
                 </>
               ) : null}
 
-              {/* CHAPTER 11: FINALE — INTERACTIVE PROTECTION PLEDGE (CARDLESS APPLE TYPOGRAPHY) */}
-              {chapterStep === 11 ? (
+              {/* CHAPTER 08: YOUR DATA PRIVACY RIGHTS (RA 10173) */}
+              {chapterStep === 8 ? (
+                <div className="space-y-5">
+                  <div>
+                    <p className="text-[11px] font-medium tracking-[0.08em] text-[#ffd60a] uppercase">
+                      08 · RA 10173 · Data Subject Rights
+                    </p>
+                    <h2 className="mt-2 text-[28px] leading-[1.08] font-semibold tracking-[-0.035em] text-[#f5f5f7] sm:text-[34px]">
+                      {lang === "tl"
+                        ? "Alamin ang mga karapatan mo sa Data Privacy Act."
+                        : "Cybersecurity is shared. Know your rights."}
+                    </h2>
+                  </div>
+
+                  <div className="divide-y divide-white/[0.1] border-y border-white/[0.1]">
+                    {RA10173_DATA_RIGHTS.map((right) => (
+                      <div
+                        key={right.id}
+                        className="flex flex-col justify-between gap-1 py-2.5 sm:flex-row sm:items-baseline sm:gap-5"
+                      >
+                        <p className="shrink-0 text-[13px] font-semibold text-[#f5f5f7]">
+                          <span className="mr-2 text-[#ffd60a]">
+                            {right.number}
+                          </span>
+                          {right.title[lang]}
+                        </p>
+                        <p className="text-[12px] text-[#a1a1a6] sm:text-right">
+                          {right.howToUse[lang]}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setActiveModal({ type: "rights" })}
+                      className="cursor-pointer text-[12.5px] text-[#2997ff] hover:underline"
+                    >
+                      Read full RA 10173 guide →
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => goToChapter(9)}
+                      className="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#f5f5f7] transition-opacity hover:opacity-75"
+                    >
+                      <span>Next: DPO Interview</span>
+                      <ArrowRight className="size-3.5 text-[#ff453a]" />
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {/* CHAPTER 09: EXPERT VOICE — DPO VIDEO DOCUMENTATION */}
+              {chapterStep === 9 ? (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-end justify-between gap-2">
+                    <div>
+                      <p className="text-[11px] font-medium tracking-[0.08em] text-[#2997ff] uppercase">
+                        09 · {DPO_INTERVIEW_VIDEO.eyebrow}
+                      </p>
+                      <h2 className="mt-1.5 text-[26px] leading-[1.08] font-semibold tracking-[-0.035em] text-[#f5f5f7] sm:text-[32px]">
+                        {DPO_INTERVIEW_VIDEO.title[lang]}
+                      </h2>
+                    </div>
+                    <span className="rounded-full border border-white/[0.14] bg-white/[0.06] px-3 py-1 text-[11px] font-medium text-[#d2d2d7]">
+                      {DPO_INTERVIEW_VIDEO.roleLabel}
+                    </span>
+                  </div>
+
+                  <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/[0.14] bg-black shadow-[0_24px_64px_rgba(0,0,0,0.85)]">
+                    <iframe
+                      src={DPO_INTERVIEW_VIDEO.embedUrl}
+                      title={DPO_INTERVIEW_VIDEO.title.en}
+                      allow="autoplay; fullscreen"
+                      allowFullScreen
+                      className="h-full w-full border-0"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 text-[12px]">
+                    <p className="text-[#86868b]">
+                      {DPO_INTERVIEW_VIDEO.privacyNote[lang]}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <button
+                        type="button"
+                        onClick={() => setActiveModal({ type: "dpo-video" })}
+                        className="inline-flex cursor-pointer items-center gap-1.5 text-[#a1a1a6] transition-colors hover:text-[#f5f5f7]"
+                      >
+                        <Maximize2 className="size-3.5" />
+                        <span>Expand</span>
+                      </button>
+                      <a
+                        href={DPO_INTERVIEW_VIDEO.watchUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-[#2997ff] hover:underline"
+                      >
+                        <span>Open in Drive</span>
+                        <ExternalLink className="size-3.5" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => goToChapter(10)}
+                        className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-[#f5f5f7] transition-opacity hover:opacity-75"
+                      >
+                        <span>Final: Check · Protect · Report</span>
+                        <ArrowRight className="size-3.5 text-[#ff453a]" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
+              {/* CHAPTER 10: FINALE — INTERACTIVE PROTECTION PLEDGE (CARDLESS APPLE TYPOGRAPHY) */}
+              {chapterStep === 10 ? (
                 <div className="space-y-5">
                   <div className="flex flex-wrap items-baseline justify-between gap-3">
                     <p className="text-[11px] font-medium tracking-[0.08em] text-[#ff453a] uppercase">
-                      11 · Protection &amp; Action
+                      10 · Check · Protect · Report
                     </p>
                     <p className="text-[12px] text-[#86868b] tabular-nums">
                       {Object.values(committedHabits).filter(Boolean).length} of
                       6 habits committed
                     </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    {CHECK_PROTECT_REPORT_PILLARS.map((pillar) => (
+                      <div
+                        key={pillar.id}
+                        className="rounded-xl border border-white/[0.1] bg-white/[0.04] px-3 py-2"
+                      >
+                        <p className="text-[10px] font-semibold tracking-[0.08em] text-[#ff453a] uppercase">
+                          {pillar.step} · {pillar.label}
+                        </p>
+                        <p className="mt-0.5 text-[11.5px] leading-snug text-[#d2d2d7]">
+                          {pillar.title[lang]}
+                        </p>
+                      </div>
+                    ))}
                   </div>
 
                   <div>
@@ -951,44 +1316,13 @@ export function SpatialTunnelHome() {
                   </div>
 
                   {/* INTERACTIVE COMMITMENT LIST */}
-                  <div className="divide-y divide-white/[0.09] border-b border-white/[0.09]">
-                    {[
-                      {
-                        title: "Never share OTPs or passwords.",
-                        detail:
-                          "No bank, e-wallet, or government office will ever ask you to read or type a 6-digit code.",
-                      },
-                      {
-                        title: "Verify messages through official channels.",
-                        detail:
-                          "Close urgent texts or calls and open the real app or official .gov.ph site directly.",
-                      },
-                      {
-                        title: "Enable multi-factor authentication.",
-                        detail:
-                          "Turn on 2FA and app PINs on Gmail, Facebook, Messenger, GCash, Maya, and banking apps.",
-                      },
-                      {
-                        title: "Use unique passwords.",
-                        detail:
-                          "Never reuse the same password across email, social media, and financial accounts.",
-                      },
-                      {
-                        title: "Avoid suspicious links.",
-                        detail:
-                          "Ignore clickable SMS links and lookalike domains (.xyz, .top, .net) claiming urgency.",
-                      },
-                      {
-                        title: "Report phishing attempts.",
-                        detail:
-                          "Call CICC Hotline 1326 or file a report with NPC, PNP-ACG, or NBI Cybercrime.",
-                      },
-                    ].map((habit, idx) => {
+                  <div className="divide-y divide-white/[0.09] border-b border-white/[0.09] select-text">
+                    {SAFETY_HABITS_BILINGUAL.map((habit, idx) => {
                       const committed = Boolean(committedHabits[idx]);
                       const expanded = activeHabitIdx === idx;
                       return (
                         <button
-                          key={habit.title}
+                          key={habit.id}
                           type="button"
                           onClick={() => {
                             setActiveHabitIdx(idx);
@@ -1017,7 +1351,7 @@ export function SpatialTunnelHome() {
                                     : "text-[#d2d2d7] group-hover:text-white"
                                 }`}
                               >
-                                {habit.title}
+                                {habit.title[lang]}
                               </span>
                             </div>
                             <span
@@ -1041,7 +1375,7 @@ export function SpatialTunnelHome() {
                                 className="overflow-hidden pl-7 text-[12px] leading-relaxed text-[#86868b]"
                               >
                                 <span className="block pt-1">
-                                  {habit.detail}
+                                  {habit.detail[lang]}
                                 </span>
                               </motion.p>
                             ) : null}
@@ -1051,28 +1385,60 @@ export function SpatialTunnelHome() {
                     })}
                   </div>
 
-                  {/* EMERGENCY REPORTING & NEXT ACTIONS */}
-                  <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]">
-                      <span className="font-medium text-[#f5f5f7]">
-                        CICC Hotline{" "}
-                        <OdometerCounter value={1326} duration={0.8} />
-                      </span>
-                      <Link
-                        href="/sources"
-                        className="text-[#86868b] transition-colors hover:text-[#f5f5f7]"
+                  {/* SHARE WITH FAMILY + EMERGENCY REPORTING */}
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleCopyFamilyTip}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#f5f5f7] px-4 py-2 text-[12px] font-semibold text-black transition-opacity hover:opacity-90"
                       >
-                        Official sources
-                      </Link>
+                        {copiedShare ? (
+                          <>
+                            <Check className="size-3.5 text-[#15803d]" />
+                            <span>
+                              {lang === "tl"
+                                ? "Na-copy sa Clipboard ✓"
+                                : "Copied for Family Chat ✓"}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="size-3.5" />
+                            <span>
+                              {lang === "tl"
+                                ? "Copy Para sa Family GC"
+                                : "Share to Family Chat"}
+                            </span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDownloadChecklist}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.16] bg-white/[0.06] px-3.5 py-2 text-[12px] font-medium text-[#f5f5f7] transition-colors hover:bg-white/[0.14]"
+                      >
+                        <Download className="size-3.5" />
+                        <span>Save</span>
+                      </button>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setActiveModal({ type: "checklist" })}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#f5f5f7] px-5 py-2 text-[12.5px] font-medium text-black transition-opacity hover:opacity-90"
-                    >
-                      <span>Reporting Channels &amp; Checklist</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]">
+                      <button
+                        type="button"
+                        onClick={() => setActiveModal({ type: "rights" })}
+                        className="cursor-pointer text-[#a1a1a6] transition-colors hover:text-[#f5f5f7]"
+                      >
+                        RA 10173 Rights
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveModal({ type: "checklist" })}
+                        className="cursor-pointer font-medium text-[#ff6961] transition-colors hover:text-[#ff453a]"
+                      >
+                        Hotlines (1326) →
+                      </button>
+                    </div>
                   </div>
                 </div>
               ) : null}
@@ -1095,41 +1461,55 @@ export function SpatialTunnelHome() {
             <ArrowDown className="size-3.5 text-[#86868b]" />
           </motion.button>
         ) : (
-          <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/[0.12] bg-[#1d1d1f]/80 p-1.5 backdrop-blur-2xl">
+          <div className="pointer-events-auto flex items-center justify-center gap-1 rounded-full border border-white/[0.12] bg-[#1d1d1f]/85 p-1.5 backdrop-blur-2xl">
             <button
               type="button"
               onClick={() => goToChapter(chapterStep - 1)}
               aria-label="Previous chapter"
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-[#86868b] transition-colors hover:bg-white/[0.1] hover:text-[#f5f5f7]"
+              className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#86868b] transition-colors hover:bg-white/[0.1] hover:text-[#f5f5f7]"
             >
               <ChevronLeft className="size-4" />
             </button>
 
-            {STORY_CHAPTERS.map((ch) => {
-              const active = ch.step === chapterStep;
-              return (
-                <button
-                  key={ch.code}
-                  type="button"
-                  onClick={() => goToChapter(ch.step)}
-                  className={`cursor-pointer rounded-full px-2.5 py-1.5 text-[11.5px] font-medium transition-colors ${
-                    active
-                      ? "bg-[#f5f5f7] text-black"
-                      : "text-[#86868b] hover:bg-white/[0.08] hover:text-[#f5f5f7]"
-                  }`}
-                >
-                  <span>{ch.code}</span>
-                  <span className="ml-1 hidden xl:inline">{ch.label}</span>
-                </button>
-              );
-            })}
+            {/* Compact single-row indicator on small mobile screens */}
+            {activeChapterMeta ? (
+              <div className="flex items-center gap-2 px-3 text-[12px] font-medium text-[#f5f5f7] sm:hidden">
+                <span className="text-[#ff453a] tabular-nums">
+                  {activeChapterMeta.code} / {STORY_CHAPTERS.length}
+                </span>
+                <span className="text-white/30">·</span>
+                <span>{activeChapterMeta.label}</span>
+              </div>
+            ) : null}
+
+            {/* Full chapter pills on tablet & desktop */}
+            <div className="hidden items-center gap-1 sm:flex">
+              {STORY_CHAPTERS.map((ch) => {
+                const active = ch.step === chapterStep;
+                return (
+                  <button
+                    key={ch.code}
+                    type="button"
+                    onClick={() => goToChapter(ch.step)}
+                    className={`cursor-pointer rounded-full px-2.5 py-1.5 text-[11.5px] font-medium transition-colors ${
+                      active
+                        ? "bg-[#f5f5f7] text-black"
+                        : "text-[#86868b] hover:bg-white/[0.08] hover:text-[#f5f5f7]"
+                    }`}
+                  >
+                    <span>{ch.code}</span>
+                    <span className="ml-1 hidden lg:inline">{ch.label}</span>
+                  </button>
+                );
+              })}
+            </div>
 
             <button
               type="button"
               disabled={chapterStep >= STORY_CHAPTERS.length}
               onClick={() => goToChapter(chapterStep + 1)}
               aria-label="Next chapter"
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-[#a1a1a6] transition-colors hover:bg-white/[0.1] hover:text-[#f5f5f7] disabled:opacity-30"
+              className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#a1a1a6] transition-colors hover:bg-white/[0.1] hover:text-[#f5f5f7] disabled:opacity-30"
             >
               <ChevronRight className="size-4" />
             </button>
@@ -1386,9 +1766,11 @@ export function SpatialTunnelHome() {
                       {PH_REPORTING_CHANNELS.map((ch) => (
                         <a
                           key={ch.id}
-                          href={ch.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          href={ch.id === "cicc" ? "tel:1326" : ch.url}
+                          target={ch.id === "cicc" ? undefined : "_blank"}
+                          rel={
+                            ch.id === "cicc" ? undefined : "noopener noreferrer"
+                          }
                           className="rounded-xl border border-white/[0.08] bg-black/40 p-3 transition-colors hover:border-white/[0.2]"
                         >
                           <p className="text-[11px] font-medium text-[#86868b]">
@@ -1400,6 +1782,200 @@ export function SpatialTunnelHome() {
                         </a>
                       ))}
                     </div>
+                  </div>
+                </div>
+              ) : null}
+
+              {/* 5. EMERGENCY CRISIS GUIDE ("CLICKED A SCAM LINK?") */}
+              {activeModal.type === "emergency" ? (
+                <div className="space-y-5 p-6 sm:p-7">
+                  <div className="flex flex-wrap items-start justify-between gap-3 pr-8">
+                    <div>
+                      <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.06em] text-[#ff6961] uppercase">
+                        <AlertTriangle className="size-3.5" />
+                        <span>
+                          {lang === "tl"
+                            ? "Emergency Action · Na-scam o na-click ang link?"
+                            : "Emergency Action · Clicked a Scam Link?"}
+                        </span>
+                      </p>
+                      <h3 className="mt-1 text-[26px] font-semibold tracking-[-0.03em] text-[#f5f5f7]">
+                        {lang === "tl"
+                          ? "5 Hakbang sa Susunod na 10 Minuto"
+                          : "5 calm steps to take in the next 10 minutes."}
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLang((prev) => (prev === "en" ? "tl" : "en"))
+                      }
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.05] px-3 py-1.5 text-[11.5px] font-medium text-[#f5f5f7] hover:bg-white/[0.12]"
+                    >
+                      <Languages className="size-3.5 text-[#a1a1a6]" />
+                      <span>{lang === "en" ? "Taglish" : "English"}</span>
+                    </button>
+                  </div>
+
+                  <ol className="space-y-2.5">
+                    {EMERGENCY_RESPONSE_STEPS.map((item) => (
+                      <li
+                        key={item.step}
+                        className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-3.5"
+                      >
+                        <p className="text-[13.5px] font-semibold text-[#f5f5f7]">
+                          <span className="mr-2 text-[#ff6961]">
+                            {item.step}
+                          </span>
+                          {item.title[lang]}
+                        </p>
+                        <p className="mt-1 text-[12.5px] leading-relaxed text-[#a1a1a6]">
+                          {item.detail[lang]}
+                        </p>
+                      </li>
+                    ))}
+                  </ol>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
+                    <a
+                      href="tel:1326"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#ff453a] px-4 py-2 text-[13px] font-semibold text-white transition-opacity hover:opacity-90"
+                    >
+                      <PhoneCall className="size-3.5" />
+                      <span>Call CICC Hotline 1326</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setActiveModal(null)}
+                      className="cursor-pointer rounded-full bg-[#f5f5f7] px-4 py-2 text-[13px] font-medium text-black"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {/* 6. DATA SUBJECT RIGHTS UNDER RA 10173 */}
+              {activeModal.type === "rights" ? (
+                <div className="space-y-5 p-6 sm:p-7">
+                  <div className="flex flex-wrap items-start justify-between gap-3 pr-8">
+                    <div>
+                      <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.06em] text-[#ffd60a] uppercase">
+                        <Scale className="size-3.5" />
+                        <span>Shared Responsibility · RA 10173</span>
+                      </p>
+                      <h3 className="mt-1 text-[26px] font-semibold tracking-[-0.03em] text-[#f5f5f7]">
+                        {lang === "tl"
+                          ? "Ang Iyong mga Karapatan sa Data Privacy"
+                          : "Your Data Privacy Rights Under Philippine Law."}
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLang((prev) => (prev === "en" ? "tl" : "en"))
+                      }
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.05] px-3 py-1.5 text-[11.5px] font-medium text-[#f5f5f7] hover:bg-white/[0.12]"
+                    >
+                      <Languages className="size-3.5 text-[#a1a1a6]" />
+                      <span>{lang === "en" ? "Taglish" : "English"}</span>
+                    </button>
+                  </div>
+
+                  <p className="text-[13.5px] leading-relaxed text-[#a1a1a6]">
+                    {lang === "tl"
+                      ? "Hindi lang responsibilidad ng mamamayan ang cybersecurity—may legal na tungkulin ang mga ahensya at kumpanya na ingatan ang iyong personal at health data."
+                      : "Cybersecurity is both an institutional and individual duty. Under the Data Privacy Act of 2012 (RA 10173), organizations must safeguard your records—and you have enforceable rights."}
+                  </p>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {RA10173_DATA_RIGHTS.map((right) => (
+                      <div
+                        key={right.id}
+                        className="flex flex-col justify-between gap-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.04] p-4"
+                      >
+                        <div>
+                          <span className="text-[10.5px] font-semibold text-[#ffd60a]">
+                            RIGHT {right.number}
+                          </span>
+                          <h4 className="mt-0.5 text-[15px] font-semibold text-[#f5f5f7]">
+                            {right.title[lang]}
+                          </h4>
+                          <p className="mt-1 text-[12.5px] leading-relaxed text-[#a1a1a6]">
+                            {right.summary[lang]}
+                          </p>
+                        </div>
+                        <p className="border-t border-white/[0.08] pt-2 text-[11.5px] text-[#d2d2d7]">
+                          {right.howToUse[lang]}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
+                    <a
+                      href="https://privacy.gov.ph"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#2997ff] hover:underline"
+                    >
+                      <span>National Privacy Commission (privacy.gov.ph)</span>
+                      <ExternalLink className="size-3.5" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setActiveModal(null)}
+                      className="cursor-pointer rounded-full bg-[#f5f5f7] px-4 py-2 text-[13px] font-medium text-black"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {/* 7. DPO INTERVIEW THEATER MODAL */}
+              {activeModal.type === "dpo-video" ? (
+                <div className="space-y-4 p-6 sm:p-7">
+                  <div className="pr-8">
+                    <p className="text-[11px] font-semibold tracking-[0.06em] text-[#2997ff] uppercase">
+                      {DPO_INTERVIEW_VIDEO.eyebrow}
+                    </p>
+                    <h3 className="mt-1 text-[24px] font-semibold tracking-[-0.03em] text-[#f5f5f7]">
+                      {DPO_INTERVIEW_VIDEO.title[lang]}
+                    </h3>
+                    <p className="mt-1 text-[13px] text-[#a1a1a6]">
+                      {DPO_INTERVIEW_VIDEO.roleLabel} ·{" "}
+                      {DPO_INTERVIEW_VIDEO.privacyNote[lang]}
+                    </p>
+                  </div>
+
+                  <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/[0.12] bg-black">
+                    <iframe
+                      src={DPO_INTERVIEW_VIDEO.embedUrl}
+                      title={DPO_INTERVIEW_VIDEO.title.en}
+                      allow="autoplay; fullscreen"
+                      allowFullScreen
+                      className="h-full w-full border-0"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
+                    <a
+                      href={DPO_INTERVIEW_VIDEO.watchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#2997ff] hover:underline"
+                    >
+                      <span>Open video in Google Drive</span>
+                      <ExternalLink className="size-3.5" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setActiveModal(null)}
+                      className="cursor-pointer rounded-full bg-[#f5f5f7] px-4 py-2 text-[13px] font-medium text-black"
+                    >
+                      Done
+                    </button>
                   </div>
                 </div>
               ) : null}

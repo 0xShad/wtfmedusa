@@ -75,9 +75,9 @@ export default function SourcesPage() {
           </h1>
           <p className="max-w-2xl text-base leading-[1.6] text-text-secondary sm:text-[18px]">
             Every incident-specific date, figure, and statement in this
-            documentary is tied to an official primary source. Early statements
-            are preserved in chronological order alongside later updates so
-            readers can see how public understanding evolved.
+            advocacy campaign is tied to an official primary source. Early
+            statements are preserved in chronological order alongside later
+            updates so readers can see how public understanding evolved.
           </p>
         </section>
 
@@ -89,7 +89,7 @@ export default function SourcesPage() {
             >
               <div className="flex shrink-0 items-center gap-4 md:w-[180px] md:flex-col md:items-start md:gap-2">
                 <span className="font-mono text-[11px] tracking-[1.4px] text-accent-red-soft">
-                  SOURCE 0{index + 1}
+                  SOURCE {String(index + 1).padStart(2, "0")}
                 </span>
                 <span className="font-mono text-[11px] tracking-[1.3px] text-text-secondary">
                   {source.publishedAt}

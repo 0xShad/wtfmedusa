@@ -513,6 +513,7 @@ export function WebGLTunnelGallery({
     let ndcX = 2;
     let ndcY = 2;
     let touchLast = 0;
+    let touchMoved = 0;
 
     const advanceProgress = (deltaProgress: number) => {
       const next = clamp(progressRef.current + deltaProgress, 0, 1);
@@ -527,14 +528,43 @@ export function WebGLTunnelGallery({
       advanceProgress(e.deltaY * 0.00028);
     };
 
+    const updateNdcFromClient = (clientX: number, clientY: number) => {
+      const rect = mount.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = (clientX - rect.left) / rect.width;
+      const ny = (clientY - rect.top) / rect.height;
+      pointerX = nx * 2 - 1;
+      pointerY = -(ny * 2 - 1);
+      ndcX = pointerX;
+      ndcY = pointerY;
+    };
+
     const onTouchStart = (e: TouchEvent) => {
-      touchLast = e.touches[0]?.clientY ?? 0;
+      const t = e.touches[0];
+      if (!t) return;
+      touchLast = t.clientY;
+      touchMoved = 0;
+      updateNdcFromClient(t.clientX, t.clientY);
     };
 
     const onTouchMove = (e: TouchEvent) => {
-      const y = e.touches[0]?.clientY ?? 0;
-      advanceProgress((touchLast - y) * 0.00085);
-      touchLast = y;
+      const t = e.touches[0];
+      if (!t) return;
+      e.preventDefault();
+      const dy = touchLast - t.clientY;
+      touchMoved += Math.abs(dy);
+      advanceProgress(dy * 0.00095);
+      touchLast = t.clientY;
+    };
+
+    const onTouchEnd = () => {
+      if (touchMoved < 10 && hovered) {
+        callbacksRef.current.onSelectItem(hovered.item);
+      }
+      ndcX = 2;
+      ndcY = 2;
+      pointerX = 0;
+      pointerY = 0;
     };
 
     const onPointerDown = (e: PointerEvent) => {
@@ -592,9 +622,11 @@ export function WebGLTunnelGallery({
     };
 
     mount.style.cursor = "grab";
+    mount.style.touchAction = "none";
     mount.addEventListener("wheel", onWheel, { passive: false });
     mount.addEventListener("touchstart", onTouchStart, { passive: true });
-    mount.addEventListener("touchmove", onTouchMove, { passive: true });
+    mount.addEventListener("touchmove", onTouchMove, { passive: false });
+    mount.addEventListener("touchend", onTouchEnd, { passive: true });
     mount.addEventListener("pointerdown", onPointerDown);
     mount.addEventListener("pointermove", onPointerMove);
     mount.addEventListener("pointerup", endDrag);
@@ -618,7 +650,11 @@ export function WebGLTunnelGallery({
     };
 
     resize();
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
+    resizeObserver?.observe(mount);
     window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", resize);
 
     const projection = mat4();
     const view = mat4();
@@ -687,7 +723,11 @@ export function WebGLTunnelGallery({
       view[14] = 0;
       view[15] = 1;
 
-      perspective(projection, FOV, aspect, 0.1, depthRange + 60);
+      // Adapt FOV smoothly on portrait phones & narrow tablets so the full 360° spatial ring remains visible
+      const effectiveFov =
+        aspect < 1 ? clamp(FOV / Math.pow(aspect, 0.42), FOV, 94) : FOV;
+
+      perspective(projection, effectiveFov, aspect, 0.1, depthRange + 60);
       multiply(viewProj, projection, view);
 
       for (let i = 0; i < meshes.length; i++) {
@@ -773,7 +813,7 @@ export function WebGLTunnelGallery({
       // Exact oriented-plane WebGL raycasting
       let best: PlaneMesh | null = null;
       if (ndcX >= -1 && ndcX <= 1 && ndcY >= -1 && ndcY <= 1) {
-        const tanHalf = Math.tan((FOV * Math.PI) / 360);
+        const tanHalf = Math.tan((effectiveFov * Math.PI) / 360);
         const cdx = ndcX * tanHalf * aspect;
         const cdy = ndcY * tanHalf;
         const cdz = -1;
@@ -851,10 +891,13 @@ export function WebGLTunnelGallery({
     return () => {
       disposed = true;
       cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
       window.removeEventListener("resize", resize);
+      window.removeEventListener("orientationchange", resize);
       mount.removeEventListener("wheel", onWheel);
       mount.removeEventListener("touchstart", onTouchStart);
       mount.removeEventListener("touchmove", onTouchMove);
+      mount.removeEventListener("touchend", onTouchEnd);
       mount.removeEventListener("pointerdown", onPointerDown);
       mount.removeEventListener("pointermove", onPointerMove);
       mount.removeEventListener("pointerup", endDrag);

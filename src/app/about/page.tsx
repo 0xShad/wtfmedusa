@@ -111,7 +111,7 @@ export default function AboutPage() {
             href="/"
             className="bg-accent-red px-6 py-4 font-mono text-[11px] tracking-[1.4px] text-text-primary transition-colors hover:bg-[#991f25]"
           >
-            ENTER DOCUMENTARY →
+            START ADVOCACY GUIDE →
           </Link>
           <Link
             href="/sources"
