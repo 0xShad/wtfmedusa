@@ -532,6 +532,7 @@ export function WebGLTunnelGallery({
     ): boolean => {
       if (!(target instanceof HTMLElement)) return false;
       if (target.closest('[role="dialog"]')) return true;
+      if (target.closest('[data-video-player="true"]')) return true;
       if (target.tagName === "IFRAME") return true;
 
       let el: HTMLElement | null = target;

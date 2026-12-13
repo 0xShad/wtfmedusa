@@ -705,7 +705,7 @@ export function SpatialTunnelHome() {
       {/* HOLLOW CIRCULAR CENTER: IMMEDIATE ADVOCACY HERO AT SCROLL 0 -> OFFSET APPEARING TITLE -> CARDLESS TYPOGRAPHY / INTERACTIVE CANVAS */}
       <div
         className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-4 pt-16 pb-20 sm:px-6 sm:pt-20 sm:pb-24"
-        style={{ perspective: "1200px" }}
+        style={chapterStep === 9 ? undefined : { perspective: "1200px" }}
       >
         <AnimatePresence mode="wait">
           {chapterStep === 0 ? (
@@ -833,32 +833,44 @@ export function SpatialTunnelHome() {
           ) : activeChapterMeta && chapterPhase === "content" ? (
             <motion.div
               key={`chapter-${activeChapterMeta.step}`}
-              initial={{
-                opacity: 0,
-                scale: 0.94,
-                x: activeChapterMeta.entry.x * 0.4,
-                y: 28,
-                rotateY: activeChapterMeta.entry.rotateY * 0.4,
-                rotateX: activeChapterMeta.entry.rotateX * 0.4,
-                filter: "blur(12px)",
-              }}
-              animate={{
-                opacity: 1,
-                scale: 1,
-                x: 0,
-                y: 0,
-                rotateY: 0,
-                rotateX: 0,
-                filter: "blur(0px)",
-              }}
-              exit={{
-                opacity: 0,
-                scale: 1.04,
-                y: -20,
-                filter: "blur(10px)",
-              }}
+              initial={
+                chapterStep === 9
+                  ? { opacity: 0 }
+                  : {
+                      opacity: 0,
+                      scale: 0.94,
+                      x: activeChapterMeta.entry.x * 0.4,
+                      y: 28,
+                      rotateY: activeChapterMeta.entry.rotateY * 0.4,
+                      rotateX: activeChapterMeta.entry.rotateX * 0.4,
+                      filter: "blur(12px)",
+                    }
+              }
+              animate={
+                chapterStep === 9
+                  ? { opacity: 1 }
+                  : {
+                      opacity: 1,
+                      scale: 1,
+                      x: 0,
+                      y: 0,
+                      rotateY: 0,
+                      rotateX: 0,
+                      filter: "blur(0px)",
+                    }
+              }
+              exit={
+                chapterStep === 9
+                  ? { opacity: 0 }
+                  : {
+                      opacity: 0,
+                      scale: 1.04,
+                      y: -20,
+                      filter: "blur(10px)",
+                    }
+              }
               transition={{
-                duration: 0.55,
+                duration: chapterStep === 9 ? 0.3 : 0.55,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className={
@@ -1244,13 +1256,19 @@ export function SpatialTunnelHome() {
                     </span>
                   </div>
 
-                  <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/[0.14] bg-black shadow-[0_24px_64px_rgba(0,0,0,0.85)]">
+                  <div
+                    data-video-player="true"
+                    onTouchStart={(e) => e.stopPropagation()}
+                    onTouchMove={(e) => e.stopPropagation()}
+                    onWheel={(e) => e.stopPropagation()}
+                    className="relative aspect-video w-full touch-auto overflow-hidden rounded-2xl border border-white/[0.14] bg-black shadow-[0_24px_64px_rgba(0,0,0,0.85)]"
+                  >
                     <iframe
                       src={DPO_INTERVIEW_VIDEO.embedUrl}
                       title={DPO_INTERVIEW_VIDEO.title.en}
                       allow="autoplay; fullscreen"
                       allowFullScreen
-                      className="h-full w-full border-0"
+                      className="h-full w-full touch-auto border-0"
                     />
                   </div>
 
@@ -1562,10 +1580,26 @@ export function SpatialTunnelHome() {
             className="fixed inset-0 z-[70] flex touch-auto items-center justify-center bg-black/75 p-4 backdrop-blur-xl sm:p-6"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.97, y: 10 }}
-              transition={{ type: "spring", stiffness: 280, damping: 28 }}
+              initial={
+                activeModal.type === "dpo-video"
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.95, y: 16 }
+              }
+              animate={
+                activeModal.type === "dpo-video"
+                  ? { opacity: 1 }
+                  : { opacity: 1, scale: 1, y: 0 }
+              }
+              exit={
+                activeModal.type === "dpo-video"
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.97, y: 10 }
+              }
+              transition={
+                activeModal.type === "dpo-video"
+                  ? { duration: 0.2 }
+                  : { type: "spring", stiffness: 280, damping: 28 }
+              }
               onClick={(e) => e.stopPropagation()}
               className="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-[28px] border border-white/[0.12] bg-[#161618]/95 shadow-[0_32px_100px_rgba(0,0,0,0.9)] select-text"
             >
@@ -1981,13 +2015,19 @@ export function SpatialTunnelHome() {
                     </p>
                   </div>
 
-                  <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/[0.12] bg-black">
+                  <div
+                    data-video-player="true"
+                    onTouchStart={(e) => e.stopPropagation()}
+                    onTouchMove={(e) => e.stopPropagation()}
+                    onWheel={(e) => e.stopPropagation()}
+                    className="relative aspect-video w-full touch-auto overflow-hidden rounded-2xl border border-white/[0.12] bg-black"
+                  >
                     <iframe
                       src={DPO_INTERVIEW_VIDEO.embedUrl}
                       title={DPO_INTERVIEW_VIDEO.title.en}
                       allow="autoplay; fullscreen"
                       allowFullScreen
-                      className="h-full w-full border-0"
+                      className="h-full w-full touch-auto border-0"
                     />
                   </div>
 
